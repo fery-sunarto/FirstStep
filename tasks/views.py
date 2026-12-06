@@ -9,10 +9,12 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .constants import BARRIERS, STATUS_DONE
+from .constants import (
+    BARRIERS, FOCUS_MAX_MINUTES, FOCUS_MIN_MINUTES, STATUS_DONE,
+)
 from .forms import CheckinForm, JournalForm, TaskForm
-from .models import JournalEntry, MicroTask, Task
-from .services import planning, progress
+from .models import FocusSession, JournalEntry, MicroTask, Task
+from .services import analytics as analytics_service, planning, progress
 
 
 def _get_own_task(request, task_id):
@@ -30,6 +32,13 @@ def dashboard(request):
     """Ringkasan progress, daftar tugas, badge, dan grade."""
     stats = progress.dashboard_stats(request.user)
     return render(request, 'dashboard.html', {'stats': stats})
+
+
+@login_required
+def analytics(request):
+    """Halaman analytics: fokus, produktivitas, dan pola hambatan."""
+    stats = analytics_service.analytics_stats(request.user)
+    return render(request, 'analytics.html', {'stats': stats})
 
 
 @login_required
@@ -119,6 +128,35 @@ def microtask_toggle(request, microtask_id):
     except MicroTask.DoesNotExist as error:
         raise Http404('Micro-task tidak ditemukan.') from error
     return JsonResponse(result)
+
+
+@login_required
+@require_POST
+def focus_record(request, task_id):
+    """Mencatat satu sesi fokus yang selesai (dipanggil lewat fetch dari timer)."""
+    task = _get_own_task(request, task_id)  # hanya boleh mencatat ke tugas sendiri
+
+    # Data dari browser tidak boleh langsung dipercaya, jadi durasi divalidasi
+    try:
+        minutes = int(request.POST.get('minutes', ''))
+    except ValueError:
+        return JsonResponse({'ok': False, 'error': 'Durasi tidak valid.'}, status=400)
+    # Durasi bebas, tetapi dibatasi rentangnya agar data tetap masuk akal
+    if not FOCUS_MIN_MINUTES <= minutes <= FOCUS_MAX_MINUTES:
+        return JsonResponse({'ok': False, 'error': 'Durasi di luar batas.'}, status=400)
+
+    # Langkah bersifat opsional dan harus milik tugas yang sama.
+    # isdigit() mencegah error jika nilainya bukan angka.
+    microtask = None
+    microtask_id = request.POST.get('microtask_id', '')
+    if microtask_id.isdigit():
+        microtask = task.microtasks.filter(pk=microtask_id).first()
+
+    FocusSession.objects.create(
+        user=request.user, task=task, microtask=microtask, duration_minutes=minutes)
+    # Sengaja tidak mengubah status tugas: selesai atau tidaknya
+    # tetap keputusan pengguna.
+    return JsonResponse({'ok': True})
 
 
 @login_required

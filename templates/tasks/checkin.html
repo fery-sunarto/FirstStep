@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Apa yang bikin susah mulai?</h2>
+<p class="text-muted">{{ task.name }}</p>
+<form method="post" id="checkinForm">
+  {% csrf_token %}
+  {{ form.barriers.errors }}
+  {# Satu kartu untuk tiap hambatan; name harus "barriers" #}
+  {% for code, info in barriers.items %}
+    <label class="card card-body mb-2">
+      <span>
+        <input type="checkbox" class="form-check-input me-2" name="barriers" value="{{ code }}"
+               {% if code in selected %}checked{% endif %}>
+        {{ info.icon }} <strong>{{ info.name }}</strong>
+      </span>
+      <small class="text-muted">"{{ info.example }}"</small>
+    </label>
+  {% endfor %}
+  <button class="btn btn-warning">Buat rencana</button>
+  <small class="d-block text-muted mt-1">Pembuatan rencana bisa makan beberapa detik.</small>
+</form>
+{% endblock %}

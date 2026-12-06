@@ -18,7 +18,8 @@ class Task(models.Model):
     description = models.TextField('job desc', blank=True, max_length=2000)
     task_type = models.CharField(
         'jenis tugas', max_length=20, choices=TASK_TYPES, default=LAINNYA)
-    deadline = models.DateField(null=True, blank=True)
+    # DateTimeField: deadline menyimpan tanggal sekaligus jam
+    deadline = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_ACTIVE)
     created_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)
@@ -105,3 +106,25 @@ class JournalEntry(models.Model):
 
     def __str__(self):
         return self.content[:40]
+
+
+class FocusSession(models.Model):
+    """Satu sesi fokus yang timernya sudah habis (juga dipakai untuk analytics)."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='focus_sessions')
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='focus_sessions')
+    # Langkah yang dikerjakan (opsional). SET_NULL: sesi tetap tercatat
+    # walaupun langkahnya dihapus saat rencana dibuat ulang.
+    microtask = models.ForeignKey(
+        MicroTask, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='focus_sessions')
+    duration_minutes = models.PositiveSmallIntegerField()  # 5, 15, atau 25
+    finished_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        # Sesi terbaru tampil paling atas
+        ordering = ['-finished_at']
+
+    def __str__(self):
+        return f'{self.task} - {self.duration_minutes} menit'

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center py-5">
+  <h1>#MulaiAjaDulu</h1>
+  <p class="lead">Susah mulai tugas? Cari tahu hambatannya, lalu ambil langkah kecil pertama.</p>
+  {% if user.is_authenticated %}
+    <a class="btn btn-warning btn-lg" href="{% url 'tasks:new' %}">Mulai tugas</a>
+  {% else %}
+    <a class="btn btn-warning btn-lg" href="{% url 'accounts:register' %}">Mulai sekarang</a>
+  {% endif %}
+</div>
+{% endblock %}

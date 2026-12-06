@@ -83,3 +83,8 @@ MAX_MICROTASKS = 8
 # Durasi maksimal satu micro-task (menit)
 MAX_MINUTES = 15
 MAX_TITLE_LENGTH = 200
+
+# ---------- Focus Timer ----------
+FOCUS_MIN_MINUTES = 1    # durasi fokus terpendek yang boleh dicatat (menit)
+FOCUS_MAX_MINUTES = 180  # durasi fokus terpanjang (menit)
+BREAK_MINUTES = 5              # lama istirahat (menit)

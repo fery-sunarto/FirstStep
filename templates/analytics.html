@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h2>Analytics</h2>
+<p class="text-muted">Ringkasan fokus dan progress kamu. Pelan-pelan juga tetap maju.</p>
+
+{# ---------- Kartu angka utama ---------- #}
+<div class="row g-2 mb-3">
+  <div class="col-6">
+    <div class="card card-body text-center">
+      <div class="fs-3 fw-bold">{{ stats.focus_minutes }}</div>
+      <small class="text-muted">menit fokus total</small>
+    </div>
+  </div>
+  <div class="col-6">
+    <div class="card card-body text-center">
+      <div class="fs-3 fw-bold">{{ stats.focus_sessions }}</div>
+      <small class="text-muted">sesi fokus</small>
+    </div>
+  </div>
+  <div class="col-6">
+    <div class="card card-body text-center">
+      <div class="fs-3 fw-bold">{{ stats.completion_rate }}%</div>
+      <small class="text-muted">tugas selesai ({{ stats.done_tasks }} dari {{ stats.total_tasks }})</small>
+    </div>
+  </div>
+  <div class="col-6">
+    <div class="card card-body text-center">
+      <div class="fs-3 fw-bold">{{ stats.average_session }}</div>
+      <small class="text-muted">menit rata-rata per sesi</small>
+    </div>
+  </div>
+</div>
+
+{# ---------- Grafik fokus 7 hari ---------- #}
+<div class="card card-body mb-3">
+  <h5>Fokus {{ stats.days }} hari terakhir</h5>
+  {% if stats.focus_sessions %}
+    <canvas id="focusChart" height="200"></canvas>
+  {% else %}
+    <p class="text-muted mb-0">Belum ada sesi fokus. Coba satu sesi 5 menit di halaman tugas.</p>
+  {% endif %}
+</div>
+
+{# ---------- Jam produktif dan ketepatan waktu ---------- #}
+<div class="card card-body mb-3">
+  <h5>Pola kerjamu</h5>
+  <p class="mb-1">
+    Jam paling produktif:
+    {% if stats.best_hour_label %}<strong>{{ stats.best_hour_label }}</strong>{% else %}<span class="text-muted">belum cukup data</span>{% endif %}
+  </p>
+  <p class="mb-0">
+    Selesai tepat waktu:
+    {% if stats.with_deadline %}
+      <strong>{{ stats.on_time }} dari {{ stats.with_deadline }}</strong> tugas ber-deadline
+    {% else %}
+      <span class="text-muted">belum ada tugas ber-deadline yang selesai</span>
+    {% endif %}
+  </p>
+</div>
+
+{# ---------- Hambatan ---------- #}
+<div class="card card-body mb-3">
+  <h5>Hambatan yang sering muncul</h5>
+  {% for b in stats.barriers %}
+    <div class="mb-2">
+      <div class="d-flex justify-content-between">
+        <span>{{ b.icon }} {{ b.name }}</span>
+        <span class="text-muted">{{ b.count }}x</span>
+      </div>
+      <div class="progress" style="height: 8px">
+        <div class="progress-bar bg-warning" style="width: {{ b.percent }}%"></div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{# ---------- Jenis tugas ---------- #}
+<div class="card card-body mb-3">
+  <h5>Jenis tugas</h5>
+  {% for t in stats.task_types %}
+    <div class="d-flex justify-content-between">
+      <span>{{ t.label }}</span><span class="text-muted">{{ t.total }}</span>
+    </div>
+  {% empty %}
+    <p class="text-muted mb-0">Belum ada tugas.</p>
+  {% endfor %}
+</div>
+
+<a href="{% url 'tasks:dashboard' %}">&larr; Kembali ke dashboard</a>
+{% endblock %}
+
+{% block scripts %}
+{% if stats.focus_sessions %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  // Data grafik dibentuk langsung dari template (satu elemen per hari)
+  const labels = [{% for d in stats.daily %}'{{ d.label }}',{% endfor %}];
+  const focusMinutes = [{% for d in stats.daily %}{{ d.focus_minutes }},{% endfor %}];
+  const stepsDone = [{% for d in stats.daily %}{{ d.steps_done }},{% endfor %}];
+
+  new Chart(document.getElementById('focusChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Menit fokus', data: focusMinutes, backgroundColor: '#ffc107' },
+        { label: 'Langkah selesai', data: stepsDone, backgroundColor: '#198754' },
+      ],
+    },
+    options: {
+      responsive: true,
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+    },
+  });
+</script>
+{% endif %}
+{% endblock %}

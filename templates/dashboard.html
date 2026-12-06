@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Halo, {{ user.username }}!</h2>
+<p>Grade: <strong>{{ stats.grade }}</strong> · {{ stats.total_badges }} badge</p>
+{% if stats.next_grade %}
+  <small>{{ stats.next_grade.remaining }} badge lagi untuk jadi {{ stats.next_grade.name }}</small>
+  {% include "components/progress_bar.html" with progress=stats.next_grade.percent %}
+{% endif %}
+<p>Aktif: {{ stats.active_count }} · Selesai: {{ stats.done_count }}</p>
+{% if stats.top_barrier %}
+  <p>Hambatan tersering: {{ stats.top_barrier.icon }} {{ stats.top_barrier.name }}</p>
+{% endif %}
+<h5>Koleksi badge</h5>
+<p>{% for badge in stats.badges %}<span class="fs-3" title="{{ badge.task_name }}">🏅</span>{% empty %}Belum ada badge.{% endfor %}</p>
+<a class="btn btn-warning mb-3" href="{% url 'tasks:new' %}">+ Tugas Baru</a>
+<a class="btn btn-outline-secondary mb-3" href="{% url 'tasks:analytics' %}">Lihat Analytics</a>
+
+{# Daftar tugas sudah diurutkan dari yang paling mendesak (lihat services/urgency.py) #}
+{% for item in stats.tasks %}
+  <div class="card card-body mb-2">
+    <div class="d-flex justify-content-between align-items-center">
+      <a href="{% url 'tasks:detail' item.task.pk %}">{{ item.task.name }}</a>
+      {# Warna label mengikuti kelompok urgensi: 0 terlambat, 1 belum lewat, 2 tanpa deadline, 3 selesai #}
+      {% if item.task.urgency_group == 0 %}
+        <span class="badge text-bg-danger" title="Deadline {{ item.task.deadline|date:'d M Y, H:i' }}">{{ item.task.urgency_label }}</span>
+      {% elif item.task.urgency_group == 1 %}
+        <span class="badge text-bg-warning" title="Deadline {{ item.task.deadline|date:'d M Y, H:i' }}">{{ item.task.urgency_label }}</span>
+      {% elif item.task.urgency_group == 3 %}
+        <span class="badge text-bg-success">{{ item.task.urgency_label }}</span>
+      {% else %}
+        <span class="badge text-bg-secondary">{{ item.task.urgency_label }}</span>
+      {% endif %}
+    </div>
+    {% include "components/progress_bar.html" with progress=item.progress %}
+  </div>
+{% empty %}
+  <p>Belum ada tugas. Mulai satu yang kecil dulu, ya.</p>
+{% endfor %}
+{% endblock %}

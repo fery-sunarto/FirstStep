@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Jurnal Refleksi</h2>
+<form method="post">
+  {% csrf_token %}{{ form.as_p }}
+  <button class="btn btn-warning">Simpan</button>
+</form>
+<hr>
+{% for entry in entries %}
+  <div class="card card-body mb-2">
+    <small class="text-muted">{{ entry.created_at|date:"d M Y H:i" }}{% if entry.task %} · {{ entry.task.name }}{% endif %}</small>
+    {{ entry.content|linebreaksbr }}
+  </div>
+{% empty %}
+  <p>Belum ada catatan.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{# Satu baris checklist; butuh variabel "step" #}
+<label class="list-group-item d-flex gap-2">
+  <input type="checkbox" class="form-check-input js-microtask"
+         data-url="{% url 'tasks:toggle' step.pk %}" {% if step.is_done %}checked{% endif %}>
+  <span class="flex-grow-1">{{ step.title }}</span>
+  <small class="text-muted">{{ step.estimated_minutes }} mnt</small>
+</label>

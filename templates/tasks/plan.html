@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ task.name }}</h2>
+<div class="alert alert-info">
+  <strong>{{ checkin.dominant_info.icon }} {{ checkin.dominant_info.name }}</strong><br>
+  {{ checkin.strategy }}
+</div>
+<ol class="list-group list-group-numbered mb-3">
+  {% for step in microtasks %}
+    <li class="list-group-item">{{ step.title }}
+      <small class="text-muted">({{ step.estimated_minutes }} mnt)</small>
+    </li>
+  {% endfor %}
+</ol>
+<a class="btn btn-warning" href="{% url 'tasks:detail' task.pk %}">Mulai kerjakan</a>
+{% if task.status == "aktif" %}
+  <form method="post" class="d-inline">
+    {% csrf_token %}<button class="btn btn-outline-secondary">Buat ulang</button>
+  </form>
+  <a class="btn btn-link" href="{% url 'tasks:checkin' task.pk %}">Ubah hambatan</a>
+{% endif %}
+{% endblock %}

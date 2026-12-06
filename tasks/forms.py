@@ -17,8 +17,15 @@ class TaskForm(forms.ModelForm):
                 'placeholder': 'Menulis pendahuluan makalah Sosiologi, 300 kata'}),
             'description': forms.Textarea(attrs={
                 'rows': 3, 'placeholder': 'Detail tugas (opsional)'}),
-            'deadline': forms.DateInput(attrs={'type': 'date'}),
+            # datetime-local: browser menampilkan pemilih tanggal + jam
+            'deadline': forms.DateTimeInput(
+                attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Format yang dikirim input datetime-local (dengan atau tanpa detik)
+        self.fields['deadline'].input_formats = ['%Y-%m-%dT%H:%M', '%Y-%m-%dT%H:%M:%S']
 
     def clean_name(self):
         """Nama tugas minimal 3 karakter (spasi di ujung sudah dibuang Django)."""
@@ -29,9 +36,9 @@ class TaskForm(forms.ModelForm):
         return name
 
     def clean_deadline(self):
-        """Deadline tidak boleh tanggal yang sudah lewat."""
+        """Deadline tidak boleh waktu yang sudah lewat."""
         deadline = self.cleaned_data.get('deadline')
-        if deadline and deadline < timezone.localdate():
+        if deadline and deadline < timezone.now():
             raise forms.ValidationError('Deadline tidak boleh sudah lewat.')
         return deadline
 

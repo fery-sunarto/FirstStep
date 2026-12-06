@@ -7,6 +7,7 @@ from django.utils import timezone
 from ..constants import BARRIERS, STATUS_ACTIVE, STATUS_DONE
 from ..models import BarrierCheckin, MicroTask, Task, TaskBadge
 from . import rewards
+from .urgency import sort_by_urgency
 
 
 def calculate_percent(done, total):
@@ -79,7 +80,10 @@ def dashboard_stats(user):
     """Mengumpulkan semua angka yang ditampilkan di dashboard."""
     # prefetch_related: ambil semua micro-task sekaligus agar query hemat
     tasks = Task.objects.filter(user=user).prefetch_related('microtasks')
-    items = [{'task': task, 'progress': task_progress(task)} for task in tasks]
+    # Diurutkan dari yang paling mendesak; tiap task mendapat urgency_label
+    # dan urgency_group yang bisa dipakai template
+    items = [{'task': task, 'progress': task_progress(task)}
+             for task in sort_by_urgency(tasks)]
 
     badges = list(TaskBadge.objects.filter(user=user))
     total = len(badges)

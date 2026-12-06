@@ -1,0 +1,11 @@
+{# Pop-up sederhana saat badge baru didapat #}
+<div class="modal" id="rewardModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-center p-4">
+      <h4>🏅 Badge baru didapat!</h4>
+      <p id="rewardText"></p>
+      <a class="btn btn-warning" href="{% url 'tasks:dashboard' %}">Lihat dashboard</a>
+      <button class="btn btn-link" data-bs-dismiss="modal">Tutup</button>
+    </div>
+  </div>
+</div>
