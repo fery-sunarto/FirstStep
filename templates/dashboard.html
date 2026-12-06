@@ -1,39 +1,121 @@
 {% extends "base.html" %}
-{% block content %}
-<h2>Halo, {{ user.username }}!</h2>
-<p>Grade: <strong>{{ stats.grade }}</strong> · {{ stats.total_badges }} badge</p>
-{% if stats.next_grade %}
-  <small>{{ stats.next_grade.remaining }} badge lagi untuk jadi {{ stats.next_grade.name }}</small>
-  {% include "components/progress_bar.html" with progress=stats.next_grade.percent %}
-{% endif %}
-<p>Aktif: {{ stats.active_count }} · Selesai: {{ stats.done_count }}</p>
-{% if stats.top_barrier %}
-  <p>Hambatan tersering: {{ stats.top_barrier.icon }} {{ stats.top_barrier.name }}</p>
-{% endif %}
-<h5>Koleksi badge</h5>
-<p>{% for badge in stats.badges %}<span class="fs-3" title="{{ badge.task_name }}">🏅</span>{% empty %}Belum ada badge.{% endfor %}</p>
-<a class="btn btn-warning mb-3" href="{% url 'tasks:new' %}">+ Tugas Baru</a>
-<a class="btn btn-outline-secondary mb-3" href="{% url 'tasks:analytics' %}">Lihat Analytics</a>
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block body_class %}fs-body{% endblock %}
+{% block main_class %}fs-page{% endblock %}
+{% block main_attrs %}{% endblock %}
 
-{# Daftar tugas sudah diurutkan dari yang paling mendesak (lihat services/urgency.py) #}
-{% for item in stats.tasks %}
-  <div class="card card-body mb-2">
-    <div class="d-flex justify-content-between align-items-center">
-      <a href="{% url 'tasks:detail' item.task.pk %}">{{ item.task.name }}</a>
-      {# Warna label mengikuti kelompok urgensi: 0 terlambat, 1 belum lewat, 2 tanpa deadline, 3 selesai #}
-      {% if item.task.urgency_group == 0 %}
-        <span class="badge text-bg-danger" title="Deadline {{ item.task.deadline|date:'d M Y, H:i' }}">{{ item.task.urgency_label }}</span>
-      {% elif item.task.urgency_group == 1 %}
-        <span class="badge text-bg-warning" title="Deadline {{ item.task.deadline|date:'d M Y, H:i' }}">{{ item.task.urgency_label }}</span>
-      {% elif item.task.urgency_group == 3 %}
-        <span class="badge text-bg-success">{{ item.task.urgency_label }}</span>
-      {% else %}
-        <span class="badge text-bg-secondary">{{ item.task.urgency_label }}</span>
-      {% endif %}
-    </div>
-    {% include "components/progress_bar.html" with progress=item.progress %}
+{% block content %}
+<header class="fs-head">
+  <span class="fs-eyebrow">✦ Ruang kerja saya</span>
+  <h1>Dashboard</h1>
+  <p class="fs-head__meta">Halo, {{ user.username }}!</p>
+</header>
+
+<section class="fs-hero" aria-labelledby="heroTitle">
+  <div>
+    <span class="fs-pill">Satu hal dulu</span>
+    <h2 id="heroTitle">Satu langkah kecil <em>sudah cukup.</em></h2>
+    <p>Tugas kuliah terasa berat? Mulai dengan satu hal yang ringan. Nggak perlu beres semuanya sekarang.</p>
+    <a class="fs-btn fs-btn--primary" href="{% url 'tasks:new' %}">Buat tugas baru <span aria-hidden="true">↗</span></a>
   </div>
-{% empty %}
-  <p>Belum ada tugas. Mulai satu yang kecil dulu, ya.</p>
-{% endfor %}
+  <div class="fs-hero__art">
+    <img src="{% static 'img/hero-panda.png' %}" alt="Panda membaca buku di samping tanaman">
+  </div>
+</section>
+
+<section class="fs-stats" aria-label="Ringkasan tugas">
+  <div class="fs-stat fs-stat--lav">
+    <span class="fs-stat__icon" aria-hidden="true">▤</span>
+    <div><div class="fs-stat__label">Total tugas</div><div class="fs-stat__value">{{ stats.tasks|length }}</div></div>
+  </div>
+  <div class="fs-stat fs-stat--peach">
+    <span class="fs-stat__icon" aria-hidden="true">◷</span>
+    <div><div class="fs-stat__label">Belum selesai</div><div class="fs-stat__value">{{ stats.active_count }}</div></div>
+  </div>
+  <div class="fs-stat fs-stat--sage">
+    <span class="fs-stat__icon" aria-hidden="true">✓</span>
+    <div><div class="fs-stat__label">Selesai</div><div class="fs-stat__value">{{ stats.done_count }}</div></div>
+  </div>
+</section>
+
+<div class="fs-grid-2">
+  <section class="fs-card" aria-labelledby="gradeTitle">
+    <div class="fs-card__head"><h3 id="gradeTitle">Grade &amp; badge</h3>
+      <a href="{% url 'tasks:analytics' %}" class="fs-btn fs-btn--ghost fs-btn--sm">Lihat analytics</a></div>
+    <div class="fs-grade">
+      <span class="fs-grade__name">{{ stats.grade }}</span>
+      <span class="fs-muted">{{ stats.total_badges }} badge</span>
+    </div>
+    {% if stats.next_grade %}
+      <p class="fs-muted" style="margin-top:6px">{{ stats.next_grade.remaining }} badge lagi untuk jadi <strong>{{ stats.next_grade.name }}</strong></p>
+      {% include "components/progress_bar.html" with progress=stats.next_grade.percent %}
+    {% else %}
+      <p class="fs-muted" style="margin-top:6px">Kamu sudah di grade tertinggi. Keren!</p>
+    {% endif %}
+    <div class="fs-badges">
+      {% for badge in stats.badges %}<span class="fs-badge" title="{{ badge.task_name }}" aria-label="Badge: {{ badge.task_name }}">🏅</span>
+      {% empty %}<span class="fs-muted">Belum ada badge. Selesaikan satu tugas untuk mendapatkannya.</span>{% endfor %}
+    </div>
+  </section>
+
+  <section class="fs-card" aria-labelledby="barrierTitle">
+    <h3 id="barrierTitle">Hambatan tersering</h3>
+    {% if stats.top_barrier %}
+      <div class="fs-barrier-chip">
+        <span class="fs-barrier-chip__icon" aria-hidden="true">{{ stats.top_barrier.icon }}</span>
+        <div><strong>{{ stats.top_barrier.name }}</strong>
+          <div class="fs-muted" style="font-size:.88rem">Dipilih {{ stats.top_barrier.count }}×. “{{ stats.top_barrier.example }}”</div></div>
+      </div>
+    {% else %}
+      <p class="fs-muted" style="margin-top:10px">Belum ada data. Lakukan check-in hambatan di salah satu tugas.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="fs-card" aria-labelledby="listTitle" style="margin-top:20px">
+  <div class="fs-card__head">
+    <h2 id="listTitle">Daftar tugas</h2>
+    <label class="fs-sr" for="taskFilter">Filter tugas</label>
+    <select id="taskFilter" class="fs-select">
+      <option value="all">Semua</option>
+      <option value="aktif">Belum selesai</option>
+      <option value="selesai">Selesai</option>
+    </select>
+  </div>
+
+  {% if stats.tasks %}
+  <ul class="fs-list" id="taskList">
+    {% for item in stats.tasks %}
+    <li data-status="{{ item.task.status }}">
+      <a class="fs-row {% if item.task.status == 'selesai' %}fs-row--done{% endif %}" href="{% url 'tasks:detail' item.task.pk %}">
+        <span class="fs-row__box" aria-hidden="true">{% if item.task.status == 'selesai' %}✓{% endif %}</span>
+        <span class="fs-row__main">
+          <span class="fs-row__title">{{ item.task.name }}</span>
+          <span class="fs-row__meta" style="display:block">{{ item.task.get_task_type_display }}{% if item.task.deadline %} · {{ item.task.deadline|date:"j F Y, H:i" }}{% endif %}</span>
+        </span>
+        <span class="fs-row__side">
+          <span class="fs-tag {% if item.task.urgency_group == 0 %}fs-tag--late{% elif item.task.urgency_group == 3 %}fs-tag--done{% elif item.task.urgency_group == 2 %}fs-tag--soft{% endif %}">{{ item.task.urgency_label }}</span>
+          <span class="fs-progress" role="progressbar" aria-label="Progress {{ item.task.name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.progress }}" style="display:block;margin-top:8px;height:6px">
+            <span class="fs-progress__bar" style="display:block;width:{{ item.progress }}%"></span>
+          </span>
+        </span>
+        <span class="fs-row__arrow" aria-hidden="true">→</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="fs-empty" id="filterEmpty" hidden>Tidak ada tugas di filter ini.</p>
+  {% else %}
+  <div class="fs-empty">
+    <strong>Belum ada tugas</strong>
+    Mulai satu yang kecil dulu, ya.<br><br>
+    <a class="fs-btn fs-btn--primary" href="{% url 'tasks:new' %}">Buat tugas pertama</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/dashboard.js' %}"></script>
 {% endblock %}

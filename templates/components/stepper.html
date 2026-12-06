@@ -1,0 +1,10 @@
+{# Penunjuk langkah. Butuh variabel "current" (1, 2, atau 3). #}
+<ol class="fs-stepper" aria-label="Langkah membuat rencana">
+  <li class="fs-stepper__item {% if current == 1 %}is-current{% elif current > 1 %}is-done{% endif %}" {% if current == 1 %}aria-current="step"{% endif %}>
+    <span class="fs-stepper__num">{% if current > 1 %}✓{% else %}1{% endif %}</span>Isi tugas</li>
+  <li class="fs-stepper__item {% if current == 2 %}is-current{% elif current > 2 %}is-done{% endif %}" {% if current == 2 %}aria-current="step"{% endif %}>
+    <span class="fs-stepper__num">{% if current > 2 %}✓{% else %}2{% endif %}</span>Pilih hambatan</li>
+  <li class="fs-stepper__item {% if current == 3 %}is-current{% endif %}" {% if current == 3 %}aria-current="step"{% endif %}>
+    <span class="fs-stepper__num">3</span>Rencana mulai</li>
+  <li class="fs-stepper__back"><a class="fs-btn fs-btn--ghost fs-btn--sm" href="{% url 'tasks:dashboard' %}">Kembali ke dashboard</a></li>
+</ol>

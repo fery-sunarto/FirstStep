@@ -1,19 +1,25 @@
-{# Navigasi atas; menu berbeda untuk pengguna yang sudah dan belum login #}
-<nav class="navbar bg-white border-bottom">
-  <div class="container" style="max-width: 720px">
-    <a class="navbar-brand fw-bold" href="{% url 'tasks:landing' %}">FirstStep</a>
-    <div class="d-flex gap-2 align-items-center">
+{# Navigasi atas dengan logo bintang ungu. Logo + nama brand selalu tampil di semua halaman. #}
+<header class="fs-nav">
+  <div class="fs-nav__inner">
+    <a class="fs-brand" href="{% url 'tasks:landing' %}" aria-label="StartSmall, ke beranda">
+      <span class="fs-brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path fill="#fff" d="M12 3c.7 5.2 3.8 8.3 9 9-5.2.7-8.3 3.8-9 9-.7-5.2-3.8-8.3-9-9 5.2-.7 8.3-3.8 9-9z"/></svg>
+      </span>
+      <span class="fs-brand__name">Start<span>Small</span></span>
+    </a>
+    <nav class="fs-nav__links" aria-label="Menu utama">
       {% if user.is_authenticated %}
-        <a href="{% url 'tasks:dashboard' %}">Dashboard</a>
-        <a href="{% url 'tasks:journal' %}">Jurnal</a>
+        <a class="fs-nav__link" href="{% url 'tasks:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+        <a class="fs-nav__link" href="{% url 'tasks:analytics' %}" {% if request.resolver_match.url_name == 'analytics' %}aria-current="page"{% endif %}>Analytics</a>
+        <a class="fs-nav__link" href="{% url 'tasks:journal' %}" {% if request.resolver_match.url_name == 'journal' %}aria-current="page"{% endif %}>Jurnal</a>
         {# Logout harus POST dan memakai CSRF token #}
         <form method="post" action="{% url 'accounts:logout' %}">
-          {% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Keluar</button>
+          {% csrf_token %}<button class="fs-btn fs-btn--ghost fs-btn--sm">Keluar</button>
         </form>
       {% else %}
-        <a href="{% url 'accounts:login' %}">Masuk</a>
-        <a class="btn btn-sm btn-warning" href="{% url 'accounts:register' %}">Daftar</a>
+        <a class="fs-nav__link" href="{% url 'accounts:login' %}">Masuk</a>
+        <a class="fs-btn fs-btn--primary fs-btn--sm" href="{% url 'accounts:register' %}">Daftar</a>
       {% endif %}
-    </div>
+    </nav>
   </div>
-</nav>
+</header>

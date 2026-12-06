@@ -1,22 +1,55 @@
 {% extends "base.html" %}
+{% load static %}
+{% block title %}Rencana: {{ task.name }}{% endblock %}
+{% block body_class %}fs-body{% endblock %}
+{% block main_class %}fs-page{% endblock %}
+{% block main_attrs %}style="max-width: 820px"{% endblock %}
+
 {% block content %}
-<h2>{{ task.name }}</h2>
-<div class="alert alert-info">
-  <strong>{{ checkin.dominant_info.icon }} {{ checkin.dominant_info.name }}</strong><br>
-  {{ checkin.strategy }}
-</div>
-<ol class="list-group list-group-numbered mb-3">
-  {% for step in microtasks %}
-    <li class="list-group-item">{{ step.title }}
-      <small class="text-muted">({{ step.estimated_minutes }} mnt)</small>
-    </li>
-  {% endfor %}
-</ol>
-<a class="btn btn-warning" href="{% url 'tasks:detail' task.pk %}">Mulai kerjakan</a>
-{% if task.status == "aktif" %}
-  <form method="post" class="d-inline">
-    {% csrf_token %}<button class="btn btn-outline-secondary">Buat ulang</button>
-  </form>
-  <a class="btn btn-link" href="{% url 'tasks:checkin' task.pk %}">Ubah hambatan</a>
-{% endif %}
+{% include "components/stepper.html" with current=3 %}
+<h1 class="fs-title">{{ task.name }}</h1>
+
+<section class="fs-card" style="margin-top:20px" aria-label="Detail tugas">
+  <p class="fs-taskmeta">{{ task.get_task_type_display }}{% if task.deadline %} · {{ task.deadline|date:"j F Y, H:i" }}{% endif %}</p>
+  {% if task.description %}<p style="margin-top:6px;line-height:1.6">{{ task.description|linebreaksbr }}</p>{% endif %}
+  <p style="margin-top:10px">
+    <span class="fs-tag {% if task.status == 'selesai' %}fs-tag--done{% endif %}" id="taskStatus">{{ task.get_status_display }}</span>
+    <span class="fs-tag fs-tag--soft">Disusun oleh {{ checkin.get_source_display }}</span>
+    <span id="totalTime" class="fs-muted" style="font-size:.85rem"></span>
+  </p>
+</section>
+
+<section class="fs-card" style="margin-top:20px" aria-labelledby="planTitle">
+  <h2 id="planTitle">Rencana mulai</h2>
+  <p class="fs-muted" style="margin:6px 0 4px">Centang langkah yang sudah kamu coba. <span id="stepCount" aria-live="polite"></span></p>
+  {% include "components/progress_bar.html" %}
+
+  <div class="fs-groupcard">
+    <div class="fs-groupcard__title"><span aria-hidden="true">{{ checkin.dominant_info.icon }}</span> {{ checkin.dominant_info.name }}</div>
+    <p class="fs-groupcard__text">{{ checkin.strategy }}</p>
+    <ol class="fs-steps" id="planSteps">
+      {% for step in microtasks %}{% include "components/microtask_item.html" %}{% endfor %}
+    </ol>
+  </div>
+
+  <div class="fs-actions">
+    <a class="fs-btn fs-btn--primary" href="{% url 'tasks:detail' task.pk %}">Mulai kerjakan <span aria-hidden="true">→</span></a>
+    {% if task.status == "aktif" %}
+      <form method="post" class="js-regenerate">
+        {% csrf_token %}<button class="fs-btn fs-btn--ghost">Buat ulang dengan AI</button>
+      </form>
+      <a class="fs-btn fs-btn--ghost" href="{% url 'tasks:checkin' task.pk %}">Ubah hambatan</a>
+    {% endif %}
+  </div>
+</section>
+
+{# Token ini dibaca JavaScript untuk request fetch (centang langkah) #}
+{% csrf_token %}
+{% include "components/reward_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/reward.js' %}"></script>
+<script src="{% static 'js/microtask.js' %}"></script>
+<script src="{% static 'js/plan.js' %}"></script>
 {% endblock %}

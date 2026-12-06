@@ -1,11 +1,14 @@
-{# Pop-up sederhana saat badge baru didapat #}
-<div class="modal" id="rewardModal" tabindex="-1">
+{# Pop-up saat badge baru didapat; teksnya diisi oleh reward.js #}
+<div class="modal fs-modal" id="rewardModal" tabindex="-1" aria-labelledby="rewardTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content text-center p-4">
-      <h4>🏅 Badge baru didapat!</h4>
-      <p id="rewardText"></p>
-      <a class="btn btn-warning" href="{% url 'tasks:dashboard' %}">Lihat dashboard</a>
-      <button class="btn btn-link" data-bs-dismiss="modal">Tutup</button>
+      <div class="fs-modal__emoji" aria-hidden="true">🏅</div>
+      <h4 id="rewardTitle">Badge baru didapat!</h4>
+      <p id="rewardText" class="fs-muted my-3"></p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a class="fs-btn fs-btn--primary" href="{% url 'tasks:dashboard' %}">Lihat dashboard</a>
+        <button type="button" class="fs-btn fs-btn--ghost" data-bs-dismiss="modal">Tutup</button>
+      </div>
     </div>
   </div>
 </div>
