@@ -10,22 +10,38 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Membaca file .env agar nilai rahasia tidak ditulis langsung di kode
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-p-n7$h61cuqrl#+dn6p#2*e_gw!zio%$_7sjf05^u^nk84!bdo'
+# Kunci rahasia diambil dari .env. Aplikasi sengaja berhenti jika belum diisi.
+SECRET_KEY = os.getenv('SECRET_KEY', '')
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        'SECRET_KEY belum diisi. Salin .env.example menjadi .env lalu isi SECRET_KEY.'
+    )
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# DEBUG hanya aktif jika .env menulis DEBUG=True (default aman: False)
+DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = []
+# Host yang boleh mengakses web, dibaca dari .env dan dipisah koma
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -37,6 +53,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Aplikasi buatan sendiri
+    'accounts',  # daftar akun, login, logout
+    'tasks',     # inti aplikasi: tugas, hambatan, micro-task, reward
 ]
 
 MIDDLEWARE = [
@@ -54,7 +73,8 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # Folder template di root proyek
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -102,9 +122,11 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+# Bahasa Indonesia untuk pesan bawaan Django (mis. error form)
+LANGUAGE_CODE = 'id'
 
-TIME_ZONE = 'UTC'
+# Waktu Indonesia Barat, dipakai untuk validasi deadline
+TIME_ZONE = 'Asia/Jakarta'
 
 USE_I18N = True
 
@@ -115,6 +137,25 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+# Folder aset (CSS, JavaScript, gambar) buatan sendiri
+STATICFILES_DIRS = [BASE_DIR / 'static']
+# Tujuan perintah collectstatic saat deploy
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Primary key otomatis untuk semua model
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Halaman yang dipakai sistem login Django
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'tasks:dashboard'
+LOGOUT_REDIRECT_URL = 'tasks:landing'
+
+
+# Gemini AI (lapisan tambahan; jika kosong, dipakai rule-based)
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite')
+# Batas tunggu jawaban AI dalam detik
+GEMINI_TIMEOUT = 8
 
 
 # Email
