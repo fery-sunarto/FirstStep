@@ -1,17 +1,38 @@
 {% extends "base.html" %}
+{% block body_class %}fs-body{% endblock %}
+{% block main_class %}fs-page{% endblock %}
 {% block content %}
-<h2>Jurnal Refleksi</h2>
-<form method="post">
-  {% csrf_token %}{{ form.as_p }}
-  <button class="btn btn-warning">Simpan</button>
-</form>
-<hr>
+<h1 class="fs-title">Jurnal refleksi</h1>
+<p class="fs-lead">Tulis apa yang kamu rasakan atau pelajari. Catatan kecil pun berarti.</p>
+
+<section class="fs-card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="fs-field">
+      <label for="{{ form.task.id_for_label }}">Tugas terkait (opsional)</label>
+      {{ form.task }}
+      {{ form.task.errors }}
+    </div>
+    <div class="fs-field">
+      <label for="{{ form.content.id_for_label }}">Catatan</label>
+      {{ form.content }}
+      {{ form.content.errors }}
+    </div>
+    <button class="fs-btn fs-btn--primary" type="submit">Simpan catatan</button>
+  </form>
+</section>
+
+<h2 class="fs-journal__heading">Catatan sebelumnya</h2>
 {% for entry in entries %}
-  <div class="card card-body mb-2">
-    <small class="text-muted">{{ entry.created_at|date:"d M Y H:i" }}{% if entry.task %} · {{ entry.task.name }}{% endif %}</small>
-    {{ entry.content|linebreaksbr }}
-  </div>
+  <article class="fs-card fs-entry">
+    <p class="fs-entry__meta">
+      <time>{{ entry.created_at|date:"j M Y, H:i" }}</time>
+      {% if entry.task %}<span class="fs-entry__task">{{ entry.task.name }}</span>{% endif %}
+    </p>
+    <p class="fs-entry__text">{{ entry.content|linebreaksbr }}</p>
+  </article>
 {% empty %}
-  <p>Belum ada catatan.</p>
+  <div class="fs-card fs-entry fs-entry--empty">Belum ada catatan. Mulai dengan satu kalimat saja.</div>
 {% endfor %}
 {% endblock %}

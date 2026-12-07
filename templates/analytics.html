@@ -1,96 +1,83 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Analytics{% endblock %}
+{% block body_class %}fs-body{% endblock %}
+{% block main_class %}fs-page{% endblock %}
+{% block main_attrs %}{% endblock %}
+
 {% block content %}
-<h2>Analytics</h2>
-<p class="text-muted">Ringkasan fokus dan progress kamu. Pelan-pelan juga tetap maju.</p>
+<header class="fs-head">
+  <a href="{% url 'tasks:dashboard' %}" class="fs-eyebrow" style="text-decoration:none">← Dashboard</a>
+  <h1>Analytics</h1>
+  <p class="fs-head__meta">Ringkasan fokus dan progress kamu. Pelan-pelan juga tetap maju.</p>
+</header>
 
 {# ---------- Kartu angka utama ---------- #}
-<div class="row g-2 mb-3">
-  <div class="col-6">
-    <div class="card card-body text-center">
-      <div class="fs-3 fw-bold">{{ stats.focus_minutes }}</div>
-      <small class="text-muted">menit fokus total</small>
-    </div>
-  </div>
-  <div class="col-6">
-    <div class="card card-body text-center">
-      <div class="fs-3 fw-bold">{{ stats.focus_sessions }}</div>
-      <small class="text-muted">sesi fokus</small>
-    </div>
-  </div>
-  <div class="col-6">
-    <div class="card card-body text-center">
-      <div class="fs-3 fw-bold">{{ stats.completion_rate }}%</div>
-      <small class="text-muted">tugas selesai ({{ stats.done_tasks }} dari {{ stats.total_tasks }})</small>
-    </div>
-  </div>
-  <div class="col-6">
-    <div class="card card-body text-center">
-      <div class="fs-3 fw-bold">{{ stats.average_session }}</div>
-      <small class="text-muted">menit rata-rata per sesi</small>
-    </div>
-  </div>
-</div>
+<section class="fs-kpis" aria-label="Ringkasan">
+  <div class="fs-kpi"><div class="fs-kpi__label">Total fokus</div><div class="fs-kpi__value">{{ stats.focus_minutes }}<small style="font-size:1rem"> mnt</small></div><div class="fs-kpi__hint">{{ stats.focus_sessions }} sesi fokus</div></div>
+  <div class="fs-kpi"><div class="fs-kpi__label">Rata-rata sesi</div><div class="fs-kpi__value">{{ stats.average_session }}<small style="font-size:1rem"> mnt</small></div><div class="fs-kpi__hint">per sesi fokus</div></div>
+  <div class="fs-kpi"><div class="fs-kpi__label">Tugas selesai</div><div class="fs-kpi__value">{{ stats.completion_rate }}%</div><div class="fs-kpi__hint">{{ stats.done_tasks }} dari {{ stats.total_tasks }} tugas</div></div>
+  <div class="fs-kpi"><div class="fs-kpi__label">Tepat waktu</div><div class="fs-kpi__value">{{ stats.on_time }}<small style="font-size:1rem"> / {{ stats.with_deadline }}</small></div><div class="fs-kpi__hint">tugas ber-deadline</div></div>
+</section>
 
-{# ---------- Grafik fokus 7 hari ---------- #}
-<div class="card card-body mb-3">
-  <h5>Fokus {{ stats.days }} hari terakhir</h5>
+{# ---------- Grafik fokus ---------- #}
+<section class="fs-card" style="margin-top:20px" aria-labelledby="dailyTitle">
+  <div class="fs-card__head">
+    <h2 id="dailyTitle">Fokus {{ stats.days }} hari terakhir</h2>
+    <span class="fs-muted">
+      {% if stats.best_hour_label %}Jam paling produktif: <strong>{{ stats.best_hour_label }}</strong>{% else %}Jam produktif: belum cukup data{% endif %}
+    </span>
+  </div>
   {% if stats.focus_sessions %}
-    <canvas id="focusChart" height="200"></canvas>
+    <div class="fs-chart-box"><canvas id="focusChart" height="200" role="img" aria-label="Grafik menit fokus dan langkah selesai per hari"></canvas></div>
   {% else %}
-    <p class="text-muted mb-0">Belum ada sesi fokus. Coba satu sesi 5 menit di halaman tugas.</p>
+    <div class="fs-empty"><strong>Belum ada sesi fokus</strong>Coba satu sesi 5 menit di halaman tugas.</div>
   {% endif %}
+</section>
+
+<div class="fs-grid-2">
+  <section class="fs-card" aria-labelledby="barTitle">
+    <h2 id="barTitle">Hambatan yang sering muncul</h2>
+    <div style="margin-top:10px">
+      {% for b in stats.barriers %}
+      <div class="fs-hbar">
+        <span><span aria-hidden="true">{{ b.icon }}</span> {{ b.name }}</span>
+        {# percent dihitung backend: yang terbanyak = 100 #}
+        <span class="fs-hbar__track"><span class="fs-hbar__fill" style="display:block;width:{{ b.percent }}%"></span></span>
+        <span class="fs-hbar__n">{{ b.count }}×</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="fs-card" aria-labelledby="typeTitle">
+    <h2 id="typeTitle">Jenis tugas</h2>
+    <div data-bar-group="horizontal" style="margin-top:10px">
+      {% for t in stats.task_types %}
+      <div class="fs-hbar">
+        <span>{{ t.label }}</span>
+        <span class="fs-hbar__track"><span class="fs-hbar__fill" style="display:block" data-bar="{{ t.total }}"></span></span>
+        <span class="fs-hbar__n">{{ t.total }}</span>
+      </div>
+      {% empty %}<p class="fs-muted">Belum ada tugas.</p>{% endfor %}
+    </div>
+  </section>
 </div>
 
-{# ---------- Jam produktif dan ketepatan waktu ---------- #}
-<div class="card card-body mb-3">
-  <h5>Pola kerjamu</h5>
-  <p class="mb-1">
-    Jam paling produktif:
-    {% if stats.best_hour_label %}<strong>{{ stats.best_hour_label }}</strong>{% else %}<span class="text-muted">belum cukup data</span>{% endif %}
-  </p>
-  <p class="mb-0">
-    Selesai tepat waktu:
+<section class="fs-card" style="margin-top:20px" aria-labelledby="ontimeTitle">
+  <h2 id="ontimeTitle">Ketepatan waktu</h2>
+  <p style="margin-top:8px">
     {% if stats.with_deadline %}
-      <strong>{{ stats.on_time }} dari {{ stats.with_deadline }}</strong> tugas ber-deadline
+      Selesai tepat waktu: <strong>{{ stats.on_time }} dari {{ stats.with_deadline }}</strong> tugas ber-deadline.
     {% else %}
-      <span class="text-muted">belum ada tugas ber-deadline yang selesai</span>
+      <span class="fs-muted">Belum ada tugas ber-deadline yang selesai.</span>
     {% endif %}
   </p>
-</div>
-
-{# ---------- Hambatan ---------- #}
-<div class="card card-body mb-3">
-  <h5>Hambatan yang sering muncul</h5>
-  {% for b in stats.barriers %}
-    <div class="mb-2">
-      <div class="d-flex justify-content-between">
-        <span>{{ b.icon }} {{ b.name }}</span>
-        <span class="text-muted">{{ b.count }}x</span>
-      </div>
-      <div class="progress" style="height: 8px">
-        <div class="progress-bar bg-warning" style="width: {{ b.percent }}%"></div>
-      </div>
-    </div>
-  {% endfor %}
-</div>
-
-{# ---------- Jenis tugas ---------- #}
-<div class="card card-body mb-3">
-  <h5>Jenis tugas</h5>
-  {% for t in stats.task_types %}
-    <div class="d-flex justify-content-between">
-      <span>{{ t.label }}</span><span class="text-muted">{{ t.total }}</span>
-    </div>
-  {% empty %}
-    <p class="text-muted mb-0">Belum ada tugas.</p>
-  {% endfor %}
-</div>
-
-<a href="{% url 'tasks:dashboard' %}">&larr; Kembali ke dashboard</a>
+</section>
 {% endblock %}
 
 {% block scripts %}
+<script src="{% static 'js/analytics.js' %}"></script>
 {% if stats.focus_sessions %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script>
@@ -99,20 +86,24 @@
   const focusMinutes = [{% for d in stats.daily %}{{ d.focus_minutes }},{% endfor %}];
   const stepsDone = [{% for d in stats.daily %}{{ d.steps_done }},{% endfor %}];
 
-  new Chart(document.getElementById('focusChart'), {
-    type: 'bar',
-    data: {
-      labels: labels,
-      datasets: [
-        { label: 'Menit fokus', data: focusMinutes, backgroundColor: '#ffc107' },
-        { label: 'Langkah selesai', data: stepsDone, backgroundColor: '#198754' },
-      ],
-    },
-    options: {
-      responsive: true,
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
-    },
-  });
+  if (window.Chart) {
+    Chart.defaults.font.family = '"DM Sans", system-ui, sans-serif';
+    new Chart(document.getElementById('focusChart'), {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'Menit fokus', data: focusMinutes, backgroundColor: '#5b3cc4', borderRadius: 8 },
+          { label: 'Langkah selesai', data: stepsDone, backgroundColor: '#8fb79a', borderRadius: 8 },
+        ],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } },
+      },
+    });
+  }
 </script>
 {% endif %}
 {% endblock %}

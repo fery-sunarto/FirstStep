@@ -1,20 +1,20 @@
-{# Navigasi atas; menu berbeda untuk pengguna yang sudah dan belum login #}
-<nav class="navbar bg-white border-bottom">
-  <div class="container" style="max-width: 720px">
-    <a class="navbar-brand fw-bold" href="{% url 'tasks:landing' %}">FirstStep</a>
-    <div class="d-flex gap-2 align-items-center">
+{# Navigasi atas dengan logo tunas FirstStep. Logo + nama brand selalu tampil di semua halaman. #}
+<header class="fs-nav">
+  <div class="fs-nav__inner">
+    <a class="fs-brand" href="{% url 'tasks:landing' %}" aria-label="FirstStep, ke beranda">
+      <span class="fs-brand__mark"><svg viewBox="0 0 48 48" width="42" height="42" focusable="false" aria-hidden="true"><g fill="none" stroke="#4d6445" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 30C14 32 8 26 9 17C18 15 25 20 24 30Z"/><path d="M24 27C24 16 30 9 40 10C41 21 34 28 24 27Z"/></g><path d="M15 40h18" stroke="#b08fe0" stroke-width="4.4" stroke-linecap="round"/><path d="M24 28v8" stroke="#4d6445" stroke-width="3.6" stroke-linecap="round"/></svg></span>
+      <span class="fs-brand__name">FirstStep</span>
+    </a>
+    <nav class="fs-nav__links" aria-label="Menu utama">
       {% if user.is_authenticated %}
-        <a href="{% url 'tasks:dashboard' %}">Dashboard</a>
-        <a href="{% url 'tasks:analytics' %}">Analytics</a>
-        <a href="{% url 'tasks:journal' %}">Jurnal</a>
         {# Logout harus POST dan memakai CSRF token #}
         <form method="post" action="{% url 'accounts:logout' %}">
-          {% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Keluar</button>
+          {% csrf_token %}<button class="fs-btn fs-btn--ghost fs-btn--sm">Keluar</button>
         </form>
       {% else %}
-        <a href="{% url 'accounts:login' %}">Masuk</a>
-        <a class="btn btn-sm btn-warning" href="{% url 'accounts:register' %}">Daftar</a>
+        <a class="fs-nav__link" href="{% url 'accounts:login' %}">Masuk</a>
+        <a class="fs-btn fs-btn--primary fs-btn--sm" href="{% url 'accounts:register' %}">Daftar</a>
       {% endif %}
-    </div>
+    </nav>
   </div>
-</nav>
+</header>
