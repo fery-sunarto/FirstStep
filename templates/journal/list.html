@@ -1,6 +1,25 @@
 {% extends "base.html" %}
 {% block body_class %}fs-body{% endblock %}
 {% block main_class %}fs-page{% endblock %}
+{% block head %}
+<style>
+  /* Jurnal: warna lembut agar halaman terasa hangat, bukan kosong */
+  .fs-title { color: #4b32a3; }
+  .fs-lead { color: #6b6485; }
+  .fs-card { border: 0; border-top: 4px solid #b9a5ee; background: #faf8ff; }
+  .fs-journal__heading { color: #4b32a3; margin-top: 28px; }
+  /* Catatan bergantian warna: lavender, peach, sage, biru */
+  .fs-entry { border-top: 0; border-left: 5px solid #b9a5ee; }
+  article.fs-entry:nth-of-type(4n+1) { border-left-color: #8d72e0; background: #f3effd; }
+  article.fs-entry:nth-of-type(4n+2) { border-left-color: #e98a4b; background: #fff3ea; }
+  article.fs-entry:nth-of-type(4n+3) { border-left-color: #5aa371; background: #eef7f0; }
+  article.fs-entry:nth-of-type(4n+4) { border-left-color: #3c8bc4; background: #ecf5fb; }
+  .fs-entry__meta { color: #7a7494; }
+  .fs-entry__task { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px;
+    background: #e4dcfa; color: #4b32a3; font-size: .8rem; font-weight: 500; }
+  .fs-entry--empty { background: #f3effd; color: #6b6485; }
+</style>
+{% endblock %}
 {% block content %}
 <h1 class="fs-title">Jurnal refleksi</h1>
 <p class="fs-lead">Tulis apa yang kamu rasakan atau pelajari. Catatan kecil pun berarti.</p>

@@ -10,14 +10,15 @@ from tasks.services.rewards import get_grade, get_next_grade
 class GradeTests(SimpleTestCase):
     def test_batas_grade(self):
         cases = {0: 'Belum Mulai', 1: 'Pemula', 2: 'Pemula', 3: 'Pejuang',
-                 5: 'Jagoan', 10: 'Legenda', 99: 'Legenda'}
+                 5: 'Jagoan', 10: 'Tangguh', 12: 'Konsisten', 30: 'Master',
+                 55: 'Legenda', 75: 'Mitos', 99: 'Mitos'}
         for total, grade in cases.items():
             self.assertEqual(get_grade(total), grade)
 
     def test_grade_berikutnya(self):
         self.assertEqual(get_next_grade(3)['name'], 'Jagoan')
         self.assertEqual(get_next_grade(3)['remaining'], 2)
-        self.assertIsNone(get_next_grade(10))
+        self.assertIsNone(get_next_grade(75))
 
     def test_persen(self):
         self.assertEqual(calculate_percent(0, 0), 0)

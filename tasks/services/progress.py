@@ -7,7 +7,7 @@ from django.utils import timezone
 from ..constants import BARRIERS, STATUS_ACTIVE, STATUS_DONE
 from ..models import BarrierCheckin, MicroTask, Task, TaskBadge
 from . import rewards
-from .urgency import sort_by_urgency
+from .urgency import OVERDUE, sort_by_urgency
 
 
 def calculate_percent(done, total):
@@ -76,14 +76,28 @@ def toggle_microtask(microtask_id, user):
     }
 
 
+def _is_archived(task, now):
+    """True jika tugas sudah selesai DAN deadline-nya sudah lewat.
+
+    Tugas seperti ini hanya disembunyikan dari daftar dashboard; datanya tetap
+    ada di database (badge, analytics, dan jurnal tidak terpengaruh).
+    """
+    return (task.status == STATUS_DONE
+            and task.deadline is not None
+            and task.deadline < now)
+
+
 def dashboard_stats(user):
     """Mengumpulkan semua angka yang ditampilkan di dashboard."""
     # prefetch_related: ambil semua micro-task sekaligus agar query hemat
     tasks = Task.objects.filter(user=user).prefetch_related('microtasks')
     # Diurutkan dari yang paling mendesak; tiap task mendapat urgency_label
     # dan urgency_group yang bisa dipakai template
-    items = [{'task': task, 'progress': task_progress(task)}
-             for task in sort_by_urgency(tasks)]
+    all_items = [{'task': task, 'progress': task_progress(task)}
+                 for task in sort_by_urgency(tasks)]
+    # Daftar yang ditampilkan: tugas selesai yang deadline-nya sudah lewat disembunyikan
+    now = timezone.now()
+    items = [i for i in all_items if not _is_archived(i['task'], now)]
 
     badges = list(TaskBadge.objects.filter(user=user))
     total = len(badges)
@@ -99,8 +113,12 @@ def dashboard_stats(user):
 
     return {
         'tasks': items,
-        'active_count': sum(1 for i in items if i['task'].status == STATUS_ACTIVE),
-        'done_count': sum(1 for i in items if i['task'].status == STATUS_DONE),
+        # Angka ringkasan dihitung dari SEMUA tugas, termasuk yang disembunyikan
+        'total_count': len(all_items),
+        'active_count': sum(1 for i in all_items if i['task'].status == STATUS_ACTIVE),
+        'done_count': sum(1 for i in all_items if i['task'].status == STATUS_DONE),
+        # Tugas belum selesai yang deadline-nya sudah lewat (untuk peringatan)
+        'overdue_count': sum(1 for i in items if i['task'].urgency_group == OVERDUE),
         'badges': badges,
         'total_badges': total,
         'grade': rewards.get_grade(total),

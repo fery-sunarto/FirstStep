@@ -45,9 +45,9 @@
       {% endif %}
     </section>
 
-    <form method="post" action="{% url 'tasks:delete' task.pk %}" class="fs-actions js-delete">
-      {% csrf_token %}<button class="fs-btn fs-btn--danger fs-btn--sm">Hapus tugas</button>
-    </form>
+    <div class="fs-actions">
+      <button type="button" class="fs-btn fs-btn--danger fs-btn--sm" data-bs-toggle="modal" data-bs-target="#deleteModal">Hapus tugas</button>
+    </div>
   </div>
 
   {# Focus Timer hanya untuk tugas yang masih aktif (aturan dari backend) #}
@@ -61,6 +61,21 @@
 {# Token ini dibaca JavaScript untuk request fetch #}
 {% csrf_token %}
 {% include "components/reward_modal.html" %}
+
+{# Konfirmasi sebelum menghapus tugas #}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-4">
+      <h4 id="deleteTitle">Hapus tugas ini?</h4>
+      <p class="fs-muted my-3">Tugas “{{ task.name }}” beserta langkah-langkahnya akan dihapus permanen dan tidak bisa dikembalikan. Badge dan catatan jurnalmu tetap tersimpan.</p>
+      <form method="post" action="{% url 'tasks:delete' task.pk %}" class="d-flex justify-content-end gap-2 flex-wrap">
+        {% csrf_token %}
+        <button type="button" class="fs-btn fs-btn--ghost" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="fs-btn fs-btn--danger">Ya, hapus</button>
+      </form>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
