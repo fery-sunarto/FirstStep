@@ -1,4 +1,4 @@
 {# Progress bar; butuh variabel "progress" (0-100) #}
 <div class="progress my-2" role="progressbar">
-  <div class="progress-bar bg-success js-progress" style="width: {{ progress }}%">{{ progress }}%</div>
+  <div class="progress-bar bg-success js-progress" style="width: {{ progress|default:0 }}%">{{ progress|default:0 }}%</div>
 </div>
