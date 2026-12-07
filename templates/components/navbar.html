@@ -7,6 +7,9 @@
     </a>
     <nav class="fs-nav__links" aria-label="Menu utama">
       {% if user.is_authenticated %}
+        <a class="fs-nav__link" href="{% url 'tasks:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+        <a class="fs-nav__link" href="{% url 'tasks:analytics' %}" {% if request.resolver_match.url_name == 'analytics' %}aria-current="page"{% endif %}>Analytics</a>
+        <a class="fs-nav__link" href="{% url 'tasks:journal' %}" {% if request.resolver_match.url_name == 'journal' %}aria-current="page"{% endif %}>Jurnal</a>
         {# Logout harus POST dan memakai CSRF token #}
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}<button class="fs-btn fs-btn--ghost fs-btn--sm">Keluar</button>
