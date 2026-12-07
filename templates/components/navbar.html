@@ -1,11 +1,9 @@
-{# Navigasi atas dengan logo bintang ungu. Logo + nama brand selalu tampil di semua halaman. #}
+{# Navigasi atas dengan logo tunas FirstStep. Logo + nama brand selalu tampil di semua halaman. #}
 <header class="fs-nav">
   <div class="fs-nav__inner">
-    <a class="fs-brand" href="{% url 'tasks:landing' %}" aria-label="StartSmall, ke beranda">
-      <span class="fs-brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path fill="#fff" d="M12 3c.7 5.2 3.8 8.3 9 9-5.2.7-8.3 3.8-9 9-.7-5.2-3.8-8.3-9-9 5.2-.7 8.3-3.8 9-9z"/></svg>
-      </span>
-      <span class="fs-brand__name">Start<span>Small</span></span>
+    <a class="fs-brand" href="{% url 'tasks:landing' %}" aria-label="FirstStep, ke beranda">
+      <span class="fs-brand__mark"><svg viewBox="0 0 48 48" width="42" height="42" focusable="false" aria-hidden="true"><g fill="none" stroke="#4d6445" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 30C14 32 8 26 9 17C18 15 25 20 24 30Z"/><path d="M24 27C24 16 30 9 40 10C41 21 34 28 24 27Z"/></g><path d="M15 40h18" stroke="#b08fe0" stroke-width="4.4" stroke-linecap="round"/><path d="M24 28v8" stroke="#4d6445" stroke-width="3.6" stroke-linecap="round"/></svg></span>
+      <span class="fs-brand__name">FirstStep</span>
     </a>
     <nav class="fs-nav__links" aria-label="Menu utama">
       {% if user.is_authenticated %}
