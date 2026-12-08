@@ -14,7 +14,6 @@
   {% if task.description %}<p style="margin-top:6px;line-height:1.6">{{ task.description|linebreaksbr }}</p>{% endif %}
   <p style="margin-top:10px">
     <span class="fs-tag {% if task.status == 'selesai' %}fs-tag--done{% endif %}" id="taskStatus">{{ task.get_status_display }}</span>
-    <span class="fs-tag fs-tag--soft">Disusun oleh {{ checkin.get_source_display }}</span>
     <span id="totalTime" class="fs-muted" style="font-size:.85rem"></span>
   </p>
 </section>
@@ -36,7 +35,7 @@
     <a class="fs-btn fs-btn--primary" href="{% url 'tasks:detail' task.pk %}">Mulai kerjakan <span aria-hidden="true">→</span></a>
     {% if task.status == "aktif" %}
       <form method="post" class="js-regenerate">
-        {% csrf_token %}<button class="fs-btn fs-btn--ghost">Buat ulang dengan AI</button>
+        {% csrf_token %}<button class="fs-btn fs-btn--ghost">Buat ulang</button>
       </form>
       <a class="fs-btn fs-btn--ghost" href="{% url 'tasks:checkin' task.pk %}">Ubah hambatan</a>
     {% endif %}

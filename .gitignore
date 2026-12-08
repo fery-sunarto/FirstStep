@@ -1,4 +1,4 @@
-# Rahasia: berisi SECRET_KEY dan GEMINI_API_KEY, jangan pernah masuk Git
+# Rahasia: berisi SECRET_KEY dan GEMINI_API_KEY
 .env
 # Database lokal masing-masing anggota
 db.sqlite3

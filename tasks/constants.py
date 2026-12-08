@@ -14,12 +14,12 @@ BARRIERS = {
     OVERWHELM: {
         'name': 'Task Overwhelm',
         'example': 'Tugasnya terlalu besar, bingung mulai dari mana',
-        'icon': '🏔️',
+        'icon': '🤯',
     },
     LOW_MOTIVATION: {
         'name': 'Motivasi Lemah',
         'example': 'Malas banget, nggak ada dorongan buat mulai',
-        'icon': '🔋',
+        'icon': '🪫',
     },
     PERFECTIONISM: {
         'name': 'Perfectionism',
@@ -72,7 +72,14 @@ GRADES = [
     (1, 'Pemula'),
     (3, 'Pejuang'),
     (5, 'Jagoan'),
-    (10, 'Legenda'),
+    (8, 'Tangguh'),
+    (12, 'Konsisten'),
+    (17, 'Disiplin'),
+    (23, 'Ahli'),
+    (30, 'Master'),
+    (40, 'Grandmaster'),
+    (55, 'Legenda'),
+    (75, 'Mitos'),
 ]
 
 # ---------- Batasan ----------

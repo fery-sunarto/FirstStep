@@ -5,6 +5,30 @@
 {% block main_class %}fs-page{% endblock %}
 {% block main_attrs %}{% endblock %}
 
+{% block head %}
+<style>
+  /* Kartu ringkasan berwarna, senada dengan dashboard */
+  .fs-kpis .fs-kpi { border: 0; }
+  .fs-kpis .fs-kpi:nth-child(1) { background: #ece6fb; }
+  .fs-kpis .fs-kpi:nth-child(2) { background: #fde8d9; }
+  .fs-kpis .fs-kpi:nth-child(3) { background: #e1efe4; }
+  .fs-kpis .fs-kpi:nth-child(4) { background: #dcecf7; }
+  .fs-kpi:nth-child(1) .fs-kpi__value { color: #5b3cc4; }
+  .fs-kpi:nth-child(2) .fs-kpi__value { color: #c2571a; }
+  .fs-kpi:nth-child(3) .fs-kpi__value { color: #3f7a52; }
+  .fs-kpi:nth-child(4) .fs-kpi__value { color: #2a6f9e; }
+  /* Garis aksen di atas kartu grafik */
+  .fs-card { border-top: 4px solid #b9a5ee; }
+  .fs-grid-2 .fs-card:nth-child(2) { border-top-color: #8fb79a; }
+  /* Bar hambatan dan jenis tugas dibuat berwarna */
+  .fs-hbar__track { background: #efeaf8; }
+  .fs-hbar:nth-child(4n+1) .fs-hbar__fill { background: #5b3cc4; }
+  .fs-hbar:nth-child(4n+2) .fs-hbar__fill { background: #e98a4b; }
+  .fs-hbar:nth-child(4n+3) .fs-hbar__fill { background: #5aa371; }
+  .fs-hbar:nth-child(4n+4) .fs-hbar__fill { background: #3c8bc4; }
+</style>
+{% endblock %}
+
 {% block content %}
 <header class="fs-head">
   <a href="{% url 'tasks:dashboard' %}" class="fs-eyebrow" style="text-decoration:none">← Dashboard</a>
@@ -24,9 +48,9 @@
 <section class="fs-card" style="margin-top:20px" aria-labelledby="dailyTitle">
   <div class="fs-card__head">
     <h2 id="dailyTitle">Fokus {{ stats.days }} hari terakhir</h2>
-    <span class="fs-muted">
-      {% if stats.best_hour_label %}Jam paling produktif: <strong>{{ stats.best_hour_label }}</strong>{% else %}Jam produktif: belum cukup data{% endif %}
-    </span>
+    {% if stats.best_hour_label %}
+    <span class="fs-muted">Jam paling produktif: <strong>{{ stats.best_hour_label }}</strong></span>
+    {% endif %}
   </div>
   {% if stats.focus_sessions %}
     <div class="fs-chart-box"><canvas id="focusChart" height="200" role="img" aria-label="Grafik menit fokus dan langkah selesai per hari"></canvas></div>
@@ -87,14 +111,14 @@
   const stepsDone = [{% for d in stats.daily %}{{ d.steps_done }},{% endfor %}];
 
   if (window.Chart) {
-    Chart.defaults.font.family = '"DM Sans", system-ui, sans-serif';
+    Chart.defaults.font.family = '"Lexend", system-ui, sans-serif';
     new Chart(document.getElementById('focusChart'), {
       type: 'bar',
       data: {
         labels: labels,
         datasets: [
           { label: 'Menit fokus', data: focusMinutes, backgroundColor: '#5b3cc4', borderRadius: 8 },
-          { label: 'Langkah selesai', data: stepsDone, backgroundColor: '#8fb79a', borderRadius: 8 },
+          { label: 'Langkah selesai', data: stepsDone, backgroundColor: '#e98a4b', borderRadius: 8 },
         ],
       },
       options: {

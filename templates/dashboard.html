@@ -5,9 +5,23 @@
 {% block main_class %}fs-page{% endblock %}
 {% block main_attrs %}{% endblock %}
 
+{% block head %}
+<style>
+  /* Tugas belum selesai yang sudah lewat deadline ditandai merah */
+  .fs-row--late { border-color: #dc3545; background: #fff5f5; }
+  .fs-row--late .fs-row__title { color: #b02a37; }
+  .fs-tag--late { background: #dc3545; color: #fff; }
+  /* Tugas selesai: tanpa coretan, hanya sedikit lebih redup */
+  .fs-list .fs-row.fs-row--done .fs-row__title,
+  .fs-list .fs-row.fs-row--done .fs-row__meta { text-decoration: none !important; }
+  .fs-list .fs-row.fs-row--done { opacity: .8; }
+  .fs-list__divider { list-style: none; margin: 18px 0 8px; font-size: .8rem; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase; color: #6b7280; }
+</style>
+{% endblock %}
+
 {% block content %}
 <header class="fs-head">
-  <span class="fs-eyebrow">✦ Ruang kerja saya</span>
   <h1>Dashboard</h1>
   <p class="fs-head__meta">Halo, {{ user.username }}!</p>
 </header>
@@ -24,10 +38,17 @@
   </div>
 </section>
 
+{% if stats.overdue_count %}
+<div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+  <span aria-hidden="true">⚠</span>
+  <div><strong>{{ stats.overdue_count }} tugas melewati deadline.</strong> Mulai dari satu langkah kecil saja, ya.</div>
+</div>
+{% endif %}
+
 <section class="fs-stats" aria-label="Ringkasan tugas">
   <div class="fs-stat fs-stat--lav">
     <span class="fs-stat__icon" aria-hidden="true">▤</span>
-    <div><div class="fs-stat__label">Total tugas</div><div class="fs-stat__value">{{ stats.tasks|length }}</div></div>
+    <div><div class="fs-stat__label">Total tugas</div><div class="fs-stat__value">{{ stats.total_count }}</div></div>
   </div>
   <div class="fs-stat fs-stat--peach">
     <span class="fs-stat__icon" aria-hidden="true">◷</span>
@@ -45,7 +66,6 @@
       <a href="{% url 'tasks:analytics' %}" class="fs-btn fs-btn--ghost fs-btn--sm">Lihat analytics</a></div>
     <div class="fs-grade">
       <span class="fs-grade__name">{{ stats.grade }}</span>
-      <span class="fs-muted">{{ stats.total_badges }} badge</span>
     </div>
     {% if stats.next_grade %}
       <p class="fs-muted" style="margin-top:6px">{{ stats.next_grade.remaining }} badge lagi untuk jadi <strong>{{ stats.next_grade.name }}</strong></p>
@@ -54,8 +74,13 @@
       <p class="fs-muted" style="margin-top:6px">Kamu sudah di grade tertinggi. Keren!</p>
     {% endif %}
     <div class="fs-badges">
-      {% for badge in stats.badges %}<span class="fs-badge" title="{{ badge.task_name }}" aria-label="Badge: {{ badge.task_name }}">🏅</span>
-      {% empty %}<span class="fs-muted">Belum ada badge. Selesaikan satu tugas untuk mendapatkannya.</span>{% endfor %}
+      {% if stats.total_badges %}
+        <span aria-hidden="true">🏅</span>
+        <strong style="font-size:1.6rem;line-height:1">{{ stats.total_badges }}</strong>
+        <span class="fs-muted">badge terkumpul</span>
+      {% else %}
+        <span class="fs-muted">Belum ada badge. Selesaikan satu tugas untuk mendapatkannya.</span>
+      {% endif %}
     </div>
   </section>
 
@@ -87,15 +112,17 @@
   {% if stats.tasks %}
   <ul class="fs-list" id="taskList">
     {% for item in stats.tasks %}
+    {# Pembatas sebelum tugas selesai pertama; ikut tersaring oleh filter lewat data-status #}
+    {% ifchanged item.task.status %}{% if item.task.status == 'selesai' and not forloop.first %}<li class="fs-list__divider" data-status="selesai" aria-hidden="true">Selesai</li>{% endif %}{% endifchanged %}
     <li data-status="{{ item.task.status }}">
-      <a class="fs-row {% if item.task.status == 'selesai' %}fs-row--done{% endif %}" href="{% url 'tasks:detail' item.task.pk %}">
+      <a class="fs-row {% if item.task.status == 'selesai' %}fs-row--done{% endif %}{% if item.task.urgency_group == 0 %} fs-row--late{% endif %}" href="{% url 'tasks:detail' item.task.pk %}">
         <span class="fs-row__box" aria-hidden="true">{% if item.task.status == 'selesai' %}✓{% endif %}</span>
         <span class="fs-row__main">
           <span class="fs-row__title">{{ item.task.name }}</span>
           <span class="fs-row__meta" style="display:block">{{ item.task.get_task_type_display }}{% if item.task.deadline %} · {{ item.task.deadline|date:"j F Y, H:i" }}{% endif %}</span>
         </span>
         <span class="fs-row__side">
-          <span class="fs-tag {% if item.task.urgency_group == 0 %}fs-tag--late{% elif item.task.urgency_group == 3 %}fs-tag--done{% elif item.task.urgency_group == 2 %}fs-tag--soft{% endif %}">{{ item.task.urgency_label }}</span>
+          <span class="fs-tag {% if item.task.urgency_group == 0 %}fs-tag--late{% elif item.task.urgency_group == 3 %}fs-tag--done{% elif item.task.urgency_group == 2 %}fs-tag--soft{% endif %}">{% if item.task.urgency_group == 0 %}⚠ {% endif %}{{ item.task.urgency_label }}</span>
           <span class="fs-progress" role="progressbar" aria-label="Progress {{ item.task.name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.progress }}" style="display:block;margin-top:8px;height:6px">
             <span class="fs-progress__bar" style="display:block;width:{{ item.progress }}%"></span>
           </span>
