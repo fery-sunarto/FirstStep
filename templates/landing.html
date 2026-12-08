@@ -11,8 +11,8 @@
 <section class="fs-land__hero">
   <div class="fs-land__copy">
     <span class="fs-land__pill">#MulaiAjaDulu</span>
-    <h1>Susah mulai tugas?<em>Mulai kecil, tumbuh pelan.</em></h1>
-    <p>Cari tahu apa yang bikin kamu menunda, lalu ambil satu langkah kecil pertama. Nggak perlu beres semuanya sekarang.</p>
+    <h1>Susah mulai tugas?<em>Mulai kecil, tumbuh pelan</em></h1>
+    <p>Cari tahu apa yang bikin kamu menunda, lalu ambil satu langkah kecil dulu, nggak perlu beres semuanya sekarang</p>
     <div class="fs-land__cta">
       {% if user.is_authenticated %}
         <a class="fs-btn fs-btn--primary" href="{{ new_url }}">Mulai tugas →</a>
@@ -36,26 +36,25 @@
 <section class="fs-land__section" aria-labelledby="how">
   <h2 id="how">Cara kerjanya</h2>
   <ol class="fs-land__steps">
-    <li class="fs-land__step fs-land__step--lav"><span>1</span><h3>Tulis tugasmu</h3><p>Ceritakan tugas dan tenggatnya. Cukup beberapa detik.</p></li>
-    <li class="fs-land__step fs-land__step--peach"><span>2</span><h3>Pilih hambatanmu</h3><p>Terlalu besar? Takut jelek? Pilih yang paling kamu rasakan.</p></li>
-    <li class="fs-land__step fs-land__step--sage"><span>3</span><h3>Ambil langkah kecil</h3><p>Dapat rencana mulai yang ringan, lalu centang satu per satu.</p></li>
+    <li class="fs-land__step fs-land__step--lav"><span>1</span><h3>Tulis tugasmu</h3><p>Tulis tugas dan tenggatnya, cuma butuh beberapa detik</p></li>
+    <li class="fs-land__step fs-land__step--peach"><span>2</span><h3>Pilih hambatanmu</h3><p>Terlalu besar? Takut jelek? Pilih yang paling kerasa</p></li>
+    <li class="fs-land__step fs-land__step--sage"><span>3</span><h3>Ambil langkah kecil</h3><p>Dapat rencana ringan, tinggal centang satu per satu</p></li>
   </ol>
 </section>
 
 <section class="fs-land__section" aria-labelledby="barrier">
   <h2 id="barrier">Apa yang bikin susah mulai?</h2>
   <div class="fs-land__chips">
-    <div class="fs-land__chip"><b>🏔️ Kewalahan</b><span>"Tugasnya besar, bingung mulai dari mana."</span></div>
-    <div class="fs-land__chip"><b>🔋 Motivasi lemah</b><span>"Malas banget, nggak ada dorongan."</span></div>
-    <div class="fs-land__chip"><b>🎯 Takut tidak sempurna</b><span>"Takut hasilnya jelek."</span></div>
-    <div class="fs-land__chip"><b>🔀 Bingung memilih</b><span>"Terlalu banyak pilihan langkah."</span></div>
+    {% for code, info in barriers.items %}
+      <div class="fs-land__chip"><b><span aria-hidden="true">{{ info.icon }}</span> {{ info.name }}</b><span>"{{ info.example }}"</span></div>
+    {% endfor %}
   </div>
 </section>
 
 <section class="fs-land__final">
   <div>
     <h2>Siap tumbuh satu langkah hari ini?</h2>
-    <p>Mulai dari tugas yang paling kamu hindari.</p>
+    <p>Mulai dari tugas yang paling kamu hindari</p>
   </div>
   {% if user.is_authenticated %}
     <a class="fs-btn fs-btn--primary" href="{{ new_url }}">Mulai tugas →</a>

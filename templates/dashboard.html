@@ -29,8 +29,8 @@
 <section class="fs-hero" aria-labelledby="heroTitle">
   <div>
     <span class="fs-pill">Satu hal dulu</span>
-    <h2 id="heroTitle">Satu langkah kecil <em>sudah cukup.</em></h2>
-    <p>Tugas kuliah terasa berat? Mulai dengan satu hal yang ringan. Nggak perlu beres semuanya sekarang.</p>
+    <h2 id="heroTitle">Satu langkah kecil <em>sudah cukup</em></h2>
+    <p>Tugas kuliah terasa berat? Mulai dari satu hal yang ringan, nggak perlu beres semuanya sekarang</p>
     <a class="fs-btn fs-btn--primary" href="{% url 'tasks:new' %}">Buat tugas baru <span aria-hidden="true">↗</span></a>
   </div>
   <div class="fs-hero__art">
@@ -41,7 +41,7 @@
 {% if stats.overdue_count %}
 <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
   <span aria-hidden="true">⚠</span>
-  <div><strong>{{ stats.overdue_count }} tugas melewati deadline.</strong> Mulai dari satu langkah kecil saja, ya.</div>
+  <div><strong>{{ stats.overdue_count }} tugas lewat deadline</strong>, mulai dari satu langkah kecil aja ya</div>
 </div>
 {% endif %}
 
@@ -79,7 +79,7 @@
         <strong style="font-size:1.6rem;line-height:1">{{ stats.total_badges }}</strong>
         <span class="fs-muted">badge terkumpul</span>
       {% else %}
-        <span class="fs-muted">Belum ada badge. Selesaikan satu tugas untuk mendapatkannya.</span>
+        <span class="fs-muted">Belum ada badge, selesaikan satu tugas untuk dapat yang pertama</span>
       {% endif %}
     </div>
   </section>
@@ -93,7 +93,7 @@
           <div class="fs-muted" style="font-size:.88rem">Dipilih {{ stats.top_barrier.count }}×. “{{ stats.top_barrier.example }}”</div></div>
       </div>
     {% else %}
-      <p class="fs-muted" style="margin-top:10px">Belum ada data. Lakukan check-in hambatan di salah satu tugas.</p>
+      <p class="fs-muted" style="margin-top:10px">Belum ada data, coba check-in hambatan di salah satu tugas</p>
     {% endif %}
   </section>
 </div>
@@ -132,11 +132,11 @@
     </li>
     {% endfor %}
   </ul>
-  <p class="fs-empty" id="filterEmpty" hidden>Tidak ada tugas di filter ini.</p>
+  <p class="fs-empty" id="filterEmpty" hidden>Nggak ada tugas di filter ini</p>
   {% else %}
   <div class="fs-empty">
     <strong>Belum ada tugas</strong>
-    Mulai satu yang kecil dulu, ya.<br><br>
+    Mulai dari satu yang kecil dulu ya<br><br>
     <a class="fs-btn fs-btn--primary" href="{% url 'tasks:new' %}">Buat tugas pertama</a>
   </div>
   {% endif %}

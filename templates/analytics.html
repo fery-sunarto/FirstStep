@@ -33,7 +33,7 @@
 <header class="fs-head">
   <a href="{% url 'tasks:dashboard' %}" class="fs-eyebrow" style="text-decoration:none">← Dashboard</a>
   <h1>Analytics</h1>
-  <p class="fs-head__meta">Ringkasan fokus dan progress kamu. Pelan-pelan juga tetap maju.</p>
+  <p class="fs-head__meta">Ringkasan fokus dan progress kamu, pelan-pelan juga tetap maju</p>
 </header>
 
 {# ---------- Kartu angka utama ---------- #}
@@ -55,7 +55,7 @@
   {% if stats.focus_sessions %}
     <div class="fs-chart-box"><canvas id="focusChart" height="200" role="img" aria-label="Grafik menit fokus dan langkah selesai per hari"></canvas></div>
   {% else %}
-    <div class="fs-empty"><strong>Belum ada sesi fokus</strong>Coba satu sesi 5 menit di halaman tugas.</div>
+    <div class="fs-empty"><strong>Belum ada sesi fokus</strong>Coba satu sesi 5 menit di halaman tugas</div>
   {% endif %}
 </section>
 
@@ -83,7 +83,7 @@
         <span class="fs-hbar__track"><span class="fs-hbar__fill" style="display:block" data-bar="{{ t.total }}"></span></span>
         <span class="fs-hbar__n">{{ t.total }}</span>
       </div>
-      {% empty %}<p class="fs-muted">Belum ada tugas.</p>{% endfor %}
+      {% empty %}<p class="fs-muted">Belum ada tugas</p>{% endfor %}
     </div>
   </section>
 </div>
@@ -92,9 +92,9 @@
   <h2 id="ontimeTitle">Ketepatan waktu</h2>
   <p style="margin-top:8px">
     {% if stats.with_deadline %}
-      Selesai tepat waktu: <strong>{{ stats.on_time }} dari {{ stats.with_deadline }}</strong> tugas ber-deadline.
+      Selesai tepat waktu: <strong>{{ stats.on_time }} dari {{ stats.with_deadline }}</strong> tugas ber-deadline
     {% else %}
-      <span class="fs-muted">Belum ada tugas ber-deadline yang selesai.</span>
+      <span class="fs-muted">Belum ada tugas ber-deadline yang selesai</span>
     {% endif %}
   </p>
 </section>

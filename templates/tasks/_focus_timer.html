@@ -47,7 +47,7 @@
 
   {# Pilihan setelah waktu fokus habis. Status tugas TIDAK berubah otomatis. #}
   <div id="ft-after" class="fs-timer__after d-none">
-    <p class="fs-timer__after-title">Waktu fokus habis. Mau lanjut bagaimana?</p>
+    <p class="fs-timer__after-title">Waktu fokus habis, mau lanjut gimana?</p>
     <button type="button" id="ft-done" class="fs-btn fs-btn--primary fs-btn--sm">Tandai langkah selesai</button>
     <button type="button" id="ft-continue" class="fs-btn fs-btn--ghost fs-btn--sm">Lanjut fokus</button>
     <button type="button" id="ft-break" class="fs-btn fs-btn--ghost fs-btn--sm">Istirahat 5 menit</button>
@@ -116,7 +116,7 @@
   function readMinutes() {
     const value = parseInt(minutesInput.value, 10);
     if (Number.isNaN(value) || value < MIN || value > MAX) {
-      message.textContent = 'Isi durasi antara ' + MIN + ' dan ' + MAX + ' menit.';
+      message.textContent = 'Isi durasi antara ' + MIN + ' dan ' + MAX + ' menit';
       return null;
     }
     return value;
@@ -194,7 +194,7 @@
   function finish() {
     clearInterval(tickId);
     if (mode === 'break') {
-      resetView('Istirahat selesai. Siap fokus lagi?');
+      resetView('Istirahat selesai, siap fokus lagi?');
       return;
     }
     state = 'idle';
@@ -251,12 +251,12 @@
     state = 'paused';
     display.textContent = format(remainingMs);
     document.title = 'Dijeda · ' + originalTitle;
-    message.textContent = 'Dijeda. Tekan Lanjutkan kalau sudah siap.';
+    message.textContent = 'Dijeda dulu, tekan Lanjutkan kalau sudah siap';
     render();
   });
 
   resumeBtn.addEventListener('click', function () {
-    message.textContent = mode === 'break' ? 'Waktunya istirahat sebentar.' : '';
+    message.textContent = mode === 'break' ? 'Waktunya istirahat sebentar' : '';
     begin(remainingMs);  // lanjut dari sisa waktu, bukan dari awal
   });
 
@@ -264,16 +264,16 @@
   // (dibulatkan ke bawah, minimal 1 menit) tetap dicatat.
   stopBtn.addEventListener('click', function () {
     if (mode === 'break') {
-      resetView('Istirahat dihentikan.');
+      resetView('Istirahat dihentikan');
       return;
     }
     const leftMs = state === 'running' ? Math.max(0, endTime - Date.now()) : remainingMs;
     const doneMinutes = Math.floor((totalMs - leftMs) / 60000);
     if (doneMinutes >= 1) {
       record(doneMinutes);
-      resetView('Sesi dihentikan. ' + doneMinutes + ' menit fokus tercatat.');
+      resetView('Sesi dihentikan, ' + doneMinutes + ' menit fokus tercatat');
     } else {
-      resetView('Sesi dihentikan. Belum sampai 1 menit, jadi tidak dicatat.');
+      resetView('Sesi dihentikan, belum sampai 1 menit jadi tidak dicatat');
     }
   });
 
@@ -287,7 +287,7 @@
 
   document.getElementById('ft-break').addEventListener('click', function () {
     mode = 'break';
-    message.textContent = 'Waktunya istirahat sebentar.';
+    message.textContent = 'Waktunya istirahat sebentar';
     ringTotal = 5 * 60000;
     begin(5 * 60000);  // istirahat tidak dicatat sebagai sesi fokus
   });
@@ -298,19 +298,19 @@
   document.getElementById('ft-done').addEventListener('click', function () {
     const option = select.selectedOptions[0];
     if (!option || !option.dataset.url) {
-      message.textContent = 'Pilih dulu langkah yang ingin ditandai selesai.';
+      message.textContent = 'Pilih dulu langkah yang ingin ditandai selesai';
       return;
     }
     const box = findCheckbox(option.dataset.url);
     if (!box) {
-      message.textContent = 'Langkahnya tidak ditemukan. Centang langsung di daftar langkah.';
+      message.textContent = 'Langkahnya nggak ketemu, centang langsung di daftar langkah';
       return;
     }
     if (!box.checked && !box.disabled) {
       box.checked = true;
       box.dispatchEvent(new Event('change'));
     }
-    resetView('Langkah ditandai selesai. Mau lanjut ke langkah berikutnya?');
+    resetView('Langkah selesai, lanjut ke langkah berikutnya?');
   });
 
   select.addEventListener('mousedown', syncOptions);

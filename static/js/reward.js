@@ -1,6 +1,6 @@
 // Menampilkan modal reward dari data JSON yang dikirim server
 function showReward(data) {
-  let text = 'Total badge: ' + data.total_badges + '.';
+  let text = 'Total badge: ' + data.total_badges;
   if (data.grade_up) {
     text += ' Grade naik: ' + data.previous_grade + ' → ' + data.grade;
   }

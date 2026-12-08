@@ -56,7 +56,7 @@
         if (data.completed) showReward(data);
       } catch (error) {
         box.checked = !box.checked; // kembalikan centang jika gagal
-        showToast('Gagal menyimpan. Muat ulang halaman lalu coba lagi.');
+        showToast('Gagal menyimpan, coba muat ulang halaman');
       } finally {
         box.disabled = false;
       }

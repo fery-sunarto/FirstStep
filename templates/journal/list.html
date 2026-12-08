@@ -22,7 +22,7 @@
 {% endblock %}
 {% block content %}
 <h1 class="fs-title">Jurnal refleksi</h1>
-<p class="fs-lead">Tulis apa yang kamu rasakan atau pelajari. Catatan kecil pun berarti.</p>
+<p class="fs-lead">Tulis apa yang kamu rasakan atau pelajari, catatan kecil pun berarti</p>
 
 <section class="fs-card">
   <form method="post" novalidate>
@@ -52,6 +52,6 @@
     <p class="fs-entry__text">{{ entry.content|linebreaksbr }}</p>
   </article>
 {% empty %}
-  <div class="fs-card fs-entry fs-entry--empty">Belum ada catatan. Mulai dengan satu kalimat saja.</div>
+  <div class="fs-card fs-entry fs-entry--empty">Belum ada catatan, mulai dengan satu kalimat aja</div>
 {% endfor %}
 {% endblock %}

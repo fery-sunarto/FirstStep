@@ -6,6 +6,6 @@
 {% block main_attrs %}style="max-width: 1060px"{% endblock %}
 {% block content %}
 {% url 'accounts:login' as alt_link %}
-{% include "components/auth_card.html" with title="Buat akunmu" lead="Gratis dan singkat. Setelah ini kamu bisa langsung menulis tugas pertama." submit="Buat akun" alt_text="Sudah punya akun?" alt_label="Masuk" alt_url=alt_link %}
+{% include "components/auth_card.html" with title="Buat akunmu" lead="Gratis dan cepat, habis ini kamu bisa langsung catat tugas pertamamu" submit="Buat akun" alt_text="Sudah punya akun?" alt_label="Masuk" alt_url=alt_link %}
 <script src="{% static 'js/auth.js' %}"></script>
 {% endblock %}

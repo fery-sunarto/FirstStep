@@ -39,7 +39,7 @@
       {% else %}
         <div class="fs-empty">
           <strong>Belum ada rencana</strong>
-          Ceritakan dulu apa yang bikin susah mulai, nanti kami pecah jadi langkah kecil.<br><br>
+          Ceritakan dulu apa yang bikin susah mulai, nanti kami pecah jadi langkah kecil<br><br>
           <a class="fs-btn fs-btn--primary" href="{% url 'tasks:checkin' task.pk %}">Check-in hambatan dulu</a>
         </div>
       {% endif %}
@@ -67,7 +67,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content p-4">
       <h4 id="deleteTitle">Hapus tugas ini?</h4>
-      <p class="fs-muted my-3">Tugas “{{ task.name }}” beserta langkah-langkahnya akan dihapus permanen dan tidak bisa dikembalikan. Badge dan catatan jurnalmu tetap tersimpan.</p>
+      <p class="fs-muted my-3">Tugas “{{ task.name }}” dan semua langkahnya akan terhapus permanen. Badge dan catatan jurnalmu tetap aman</p>
       <form method="post" action="{% url 'tasks:delete' task.pk %}" class="d-flex justify-content-end gap-2 flex-wrap">
         {% csrf_token %}
         <button type="button" class="fs-btn fs-btn--ghost" data-bs-dismiss="modal">Batal</button>

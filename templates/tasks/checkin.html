@@ -11,7 +11,7 @@
 
 <form method="post" id="checkinForm" class="fs-card" style="margin-top:20px">
   {% csrf_token %}
-  <p class="fs-lead">Untuk <strong>{{ task.name }}</strong>, kamu boleh pilih lebih dari satu.</p>
+  <p class="fs-lead">Untuk <strong>{{ task.name }}</strong>, kamu boleh pilih lebih dari satu</p>
   {{ form.barriers.errors }}
   {# Satu kartu untuk tiap hambatan; name harus "barriers" #}
   <div class="fs-barriers">
@@ -31,7 +31,7 @@
     <a class="fs-btn fs-btn--ghost fs-btn--sm" href="{% url 'tasks:detail' task.pk %}">Kembali</a>
     <button class="fs-btn fs-btn--primary" id="checkinSubmit">Buat rencana <span aria-hidden="true">→</span></button>
   </div>
-  <p class="fs-muted" style="margin-top:12px;font-size:.85rem">Pembuatan rencana bisa makan beberapa detik.</p>
+  <p class="fs-muted" style="margin-top:12px;font-size:.85rem">Menyusun rencana butuh beberapa detik</p>
 </form>
 {% endblock %}
 
