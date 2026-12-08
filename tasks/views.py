@@ -23,8 +23,8 @@ def _get_own_task(request, task_id):
 
 
 def landing(request):
-    """Halaman depan."""
-    return render(request, 'landing.html')
+    """Halaman depan. Daftar hambatan memakai data yang sama dengan check-in."""
+    return render(request, 'landing.html', {'barriers': BARRIERS})
 
 
 @login_required

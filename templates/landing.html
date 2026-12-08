@@ -45,10 +45,10 @@
 <section class="fs-land__section" aria-labelledby="barrier">
   <h2 id="barrier">Apa yang bikin susah mulai?</h2>
   <div class="fs-land__chips">
-    <div class="fs-land__chip"><b>🏔️ Kewalahan</b><span>"Tugasnya besar, bingung mulai dari mana."</span></div>
-    <div class="fs-land__chip"><b>🔋 Motivasi lemah</b><span>"Malas banget, nggak ada dorongan."</span></div>
-    <div class="fs-land__chip"><b>🎯 Takut tidak sempurna</b><span>"Takut hasilnya jelek."</span></div>
-    <div class="fs-land__chip"><b>🔀 Bingung memilih</b><span>"Terlalu banyak pilihan langkah."</span></div>
+    {# Nama, emoji, dan contoh diambil dari BARRIERS (tasks/constants.py), sama persis dengan halaman check-in #}
+    {% for code, info in barriers.items %}
+    <div class="fs-land__chip"><b><span aria-hidden="true">{{ info.icon }}</span> {{ info.name }}</b><span>“{{ info.example }}”</span></div>
+    {% endfor %}
   </div>
 </section>
 

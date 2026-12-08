@@ -32,8 +32,11 @@
     <p class="fs-auth__alt">{{ alt_text }} <a href="{{ alt_url }}">{{ alt_label }}</a></p>
   </section>
   <aside class="fs-auth__side" aria-hidden="false">
-    <span class="fs-auth__pill">Satu hal dulu</span>
-    <img class="fs-auth__panda" src="{% static 'img/auth-panda.png' %}" alt="Panda membaca buku di samping tunas">
+    {# Bubble ucapan panda: di kanan atas panda #}
+    <div class="fs-auth__stage">
+      <img class="fs-auth__panda" src="{% static 'img/auth-panda.png' %}" alt="Panda membaca buku di samping tunas">
+      <span class="fs-bubble" role="note">Satu langkah dulu 🌱</span>
+    </div>
     <h2 class="fs-auth__tag">Mulai kecil,<br>tumbuh pelan.</h2>
     <p class="fs-auth__sub">Nggak perlu beres semuanya sekarang. Satu langkah kecil sudah cukup.</p>
   </aside>

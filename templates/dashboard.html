@@ -102,7 +102,7 @@
   <div class="fs-card__head">
     <h2 id="listTitle">Daftar tugas</h2>
     <label class="fs-sr" for="taskFilter">Filter tugas</label>
-    <select id="taskFilter" class="fs-select">
+    <select id="taskFilter" class="fs-select" data-fancy>
       <option value="all">Semua</option>
       <option value="aktif">Belum selesai</option>
       <option value="selesai">Selesai</option>
@@ -145,4 +145,5 @@
 
 {% block scripts %}
 <script src="{% static 'js/dashboard.js' %}"></script>
+<script src="{% static 'js/dropdown.js' %}"></script>
 {% endblock %}
