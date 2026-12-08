@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block body_class %}fs-body{% endblock %}
+{% block main_class %}fs-page{% endblock %}
+{% block head %}
+<style>
+  /* Jurnal: warna lembut agar halaman terasa hangat, bukan kosong */
+  .fs-title { color: #4b32a3; }
+  .fs-lead { color: #6b6485; }
+  .fs-card { border: 0; border-top: 4px solid #b9a5ee; background: #faf8ff; }
+  .fs-journal__heading { color: #4b32a3; margin-top: 28px; }
+  /* Catatan bergantian warna: lavender, peach, sage, biru */
+  .fs-entry { border-top: 0; border-left: 5px solid #b9a5ee; }
+  article.fs-entry:nth-of-type(4n+1) { border-left-color: #8d72e0; background: #f3effd; }
+  article.fs-entry:nth-of-type(4n+2) { border-left-color: #e98a4b; background: #fff3ea; }
+  article.fs-entry:nth-of-type(4n+3) { border-left-color: #5aa371; background: #eef7f0; }
+  article.fs-entry:nth-of-type(4n+4) { border-left-color: #3c8bc4; background: #ecf5fb; }
+  .fs-entry__meta { color: #7a7494; }
+  .fs-entry__task { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px;
+    background: #e4dcfa; color: #4b32a3; font-size: .8rem; font-weight: 500; }
+  .fs-entry--empty { background: #f3effd; color: #6b6485; }
+</style>
+{% endblock %}
+{% block content %}
+<h1 class="fs-title">Jurnal refleksi</h1>
+<p class="fs-lead">Tulis apa yang kamu rasakan atau pelajari. Catatan kecil pun berarti.</p>
+
+<section class="fs-card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="fs-field">
+      <label for="{{ form.task.id_for_label }}">Tugas terkait (opsional)</label>
+      {{ form.task }}
+      {{ form.task.errors }}
+    </div>
+    <div class="fs-field">
+      <label for="{{ form.content.id_for_label }}">Catatan</label>
+      {{ form.content }}
+      {{ form.content.errors }}
+    </div>
+    <button class="fs-btn fs-btn--primary" type="submit">Simpan catatan</button>
+  </form>
+</section>
+
+<h2 class="fs-journal__heading">Catatan sebelumnya</h2>
+{% for entry in entries %}
+  <article class="fs-card fs-entry">
+    <p class="fs-entry__meta">
+      <time>{{ entry.created_at|date:"j M Y, H:i" }}</time>
+      {% if entry.task %}<span class="fs-entry__task">{{ entry.task.name }}</span>{% endif %}
+    </p>
+    <p class="fs-entry__text">{{ entry.content|linebreaksbr }}</p>
+  </article>
+{% empty %}
+  <div class="fs-card fs-entry fs-entry--empty">Belum ada catatan. Mulai dengan satu kalimat saja.</div>
+{% endfor %}
+{% endblock %}

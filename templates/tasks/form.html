@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Tugas baru{% endblock %}
+{% block body_class %}fs-body{% endblock %}
+{% block main_class %}fs-page{% endblock %}
+{% block main_attrs %}style="max-width: 820px"{% endblock %}
+
+{% block content %}
+{% include "components/stepper.html" with current=1 %}
+<h1 class="fs-title">Tugas baru</h1>
+
+<form method="post" class="fs-card" style="margin-top:20px" novalidate>
+  {% csrf_token %}
+  <p class="fs-lead">Ceritakan sedikit tentang tugasmu. Nanti kita cari cara paling ringan untuk mulai.</p>
+  {{ form.non_field_errors }}
+
+  {# Nama field harus tetap: name, description, task_type, deadline #}
+  <div class="fs-field">
+    <label for="{{ form.name.id_for_label }}">Nama tugas</label>
+    {{ form.name }}{{ form.name.errors }}
+  </div>
+  <div class="fs-field">
+    <label for="{{ form.description.id_for_label }}">Detail tugas <span class="fs-opt">(opsional)</span></label>
+    {{ form.description }}{{ form.description.errors }}
+  </div>
+  <div class="fs-field-row">
+    <div class="fs-field">
+      <label for="{{ form.task_type.id_for_label }}">Jenis tugas</label>
+      {{ form.task_type }}{{ form.task_type.errors }}
+    </div>
+    <div class="fs-field">
+      <label for="{{ form.deadline.id_for_label }}">Tenggat <span class="fs-opt">(opsional)</span></label>
+      {{ form.deadline }}{{ form.deadline.errors }}
+    </div>
+  </div>
+  <button class="fs-btn fs-btn--primary">Lanjut <span aria-hidden="true">→</span></button>
+</form>
+{% endblock %}

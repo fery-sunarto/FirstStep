@@ -1,0 +1,8 @@
+{# Progress bar; butuh variabel "progress" (0-100). Kelas js-progress dan js-progress-label diubah oleh microtask.js #}
+<div class="fs-progress-wrap">
+  <div class="fs-progress js-progress-track" role="progressbar" aria-label="Progress tugas"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress }}">
+    <div class="fs-progress__bar js-progress" style="width: {{ progress }}%"></div>
+  </div>
+  <span class="fs-progress__label js-progress-label">{{ progress }}%</span>
+</div>

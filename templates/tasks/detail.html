@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ task.name }}{% endblock %}
+{% block body_class %}fs-body{% endblock %}
+{% block main_class %}fs-page{% endblock %}
+{% block main_attrs %}{% endblock %}
+
+{% block content %}
+<header class="fs-head">
+  <a href="{% url 'tasks:dashboard' %}" class="fs-eyebrow" style="text-decoration:none">← Dashboard</a>
+  <h1>{{ task.name }}</h1>
+  <p class="fs-head__meta">
+    <span class="fs-tag">{{ task.get_task_type_display }}</span>
+    {% if task.deadline %}<span>Deadline {{ task.deadline|date:"j F Y, H:i" }}</span>{% endif %}
+    <span class="fs-tag {% if task.status == 'selesai' %}fs-tag--done{% endif %}" id="taskStatus">{{ task.get_status_display }}</span>
+  </p>
+</header>
+
+<div class="fs-detail{% if not checkin or task.status != 'aktif' %} fs-detail--single{% endif %}">
+  <div>
+    <section class="fs-card" aria-labelledby="progTitle">
+      <div class="fs-card__head">
+        <h2 id="progTitle">Progress</h2>
+        <span class="fs-muted" id="stepCount" aria-live="polite"></span>
+      </div>
+      {% if task.description %}<p class="fs-muted" style="margin-bottom:12px;line-height:1.6">{{ task.description|linebreaksbr }}</p>{% endif %}
+      {% include "components/progress_bar.html" %}
+
+      {% if checkin %}
+        <div class="fs-strategy" style="margin-top:20px">
+          <span class="fs-strategy__icon" aria-hidden="true">{{ checkin.dominant_info.icon }}</span>
+          <div class="fs-strategy__title">{{ checkin.dominant_info.name }}</div>
+          <p class="fs-strategy__text">{{ checkin.strategy }}</p>
+        </div>
+        <ol class="fs-steps" id="stepList" style="margin-top:20px">
+          {% for step in microtasks %}{% include "components/microtask_item.html" %}{% endfor %}
+        </ol>
+        <div class="fs-actions"><a class="fs-btn fs-btn--ghost fs-btn--sm" href="{% url 'tasks:plan' task.pk %}">Lihat rencana</a></div>
+      {% else %}
+        <div class="fs-empty">
+          <strong>Belum ada rencana</strong>
+          Ceritakan dulu apa yang bikin susah mulai, nanti kami pecah jadi langkah kecil.<br><br>
+          <a class="fs-btn fs-btn--primary" href="{% url 'tasks:checkin' task.pk %}">Check-in hambatan dulu</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <div class="fs-actions">
+      <button type="button" class="fs-btn fs-btn--danger fs-btn--sm" data-bs-toggle="modal" data-bs-target="#deleteModal">Hapus tugas</button>
+    </div>
+  </div>
+
+  {# Focus Timer hanya untuk tugas yang masih aktif (aturan dari backend) #}
+  {% if checkin and task.status == 'aktif' %}
+  <aside class="fs-sticky" aria-label="Timer fokus">
+    {% include "tasks/_focus_timer.html" %}
+  </aside>
+  {% endif %}
+</div>
+
+{# Token ini dibaca JavaScript untuk request fetch #}
+{% csrf_token %}
+{% include "components/reward_modal.html" %}
+
+{# Konfirmasi sebelum menghapus tugas #}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-4">
+      <h4 id="deleteTitle">Hapus tugas ini?</h4>
+      <p class="fs-muted my-3">Tugas “{{ task.name }}” beserta langkah-langkahnya akan dihapus permanen dan tidak bisa dikembalikan. Badge dan catatan jurnalmu tetap tersimpan.</p>
+      <form method="post" action="{% url 'tasks:delete' task.pk %}" class="d-flex justify-content-end gap-2 flex-wrap">
+        {% csrf_token %}
+        <button type="button" class="fs-btn fs-btn--ghost" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="fs-btn fs-btn--danger">Ya, hapus</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/reward.js' %}"></script>
+<script src="{% static 'js/microtask.js' %}"></script>
+{% endblock %}

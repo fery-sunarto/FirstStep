@@ -1,0 +1,320 @@
+{# Komponen Focus Timer. Dipanggil dari detail.html: {% include 'tasks/_focus_timer.html' %} #}
+{# Token CSRF diambil dari {% csrf_token %} di detail.html, jadi tidak diulang di sini. #}
+{# Tampilan memakai kelas fs-*; semua id (ft-*) dan data-* dipakai JavaScript di bawah, jangan diganti. #}
+<div class="fs-card fs-timer" id="focus-timer"
+     data-record-url="{% url 'tasks:focus_record' task.pk %}">
+  <h3 class="fs-sr">Focus Timer</h3>
+  <div class="fs-timer__mode" id="ft-mode">Sesi fokus</div>
+
+  <div class="fs-timer__dial" id="ft-dial">
+    <span class="fs-timer__time" id="ft-display" aria-live="polite">25:00</span>
+  </div>
+
+  {# Durasi: pilihan cepat atau isi sendiri. Batas 1-180 harus sama dengan FOCUS_MIN/MAX_MINUTES di constants.py #}
+  <div class="fs-timer__durations" id="ft-durations">
+    <div class="fs-seg">
+      <button type="button" class="fs-chip-btn" data-minutes="5">5</button>
+      <button type="button" class="fs-chip-btn" data-minutes="15">15</button>
+      <button type="button" class="fs-chip-btn active" data-minutes="25">25</button>
+    </div>
+    <span class="fs-muted">atau</span>
+    <label class="fs-minutes">
+      <input type="number" id="ft-minutes" value="25" min="1" max="180"
+             inputmode="numeric" aria-label="Durasi fokus dalam menit">
+      <span>menit</span>
+    </label>
+  </div>
+
+  {# Pilih langkah yang dikerjakan (opsional). Langkah yang sudah dicentang dinonaktifkan oleh JavaScript. #}
+  <label class="fs-sr" for="ft-step">Langkah yang dikerjakan</label>
+  <select id="ft-step" class="fs-select fs-timer__step">
+    <option value="">Pilih langkah yang dikerjakan (opsional)</option>
+    {% for step in microtasks %}
+      <option value="{{ step.pk }}" data-url="{% url 'tasks:toggle' step.pk %}"
+              {% if step.is_done %}disabled{% endif %}>{{ step.title|truncatechars:48 }}</option>
+    {% endfor %}
+  </select>
+
+  <p id="ft-message" class="fs-timer__msg" role="status"></p>
+
+  {# Tombol kontrol: tampil sesuai keadaan (siap, berjalan, dijeda) #}
+  <div id="ft-controls" class="fs-timer__ctrl">
+    <button type="button" id="ft-start" class="fs-btn fs-btn--primary">Mulai fokus</button>
+    <button type="button" id="ft-pause" class="fs-btn fs-btn--ghost d-none">Jeda</button>
+    <button type="button" id="ft-resume" class="fs-btn fs-btn--primary d-none">Lanjutkan</button>
+    <button type="button" id="ft-stop" class="fs-btn fs-btn--ghost d-none">Berhenti</button>
+  </div>
+
+  {# Pilihan setelah waktu fokus habis. Status tugas TIDAK berubah otomatis. #}
+  <div id="ft-after" class="fs-timer__after d-none">
+    <p class="fs-timer__after-title">Waktu fokus habis. Mau lanjut bagaimana?</p>
+    <button type="button" id="ft-done" class="fs-btn fs-btn--primary fs-btn--sm">Tandai langkah selesai</button>
+    <button type="button" id="ft-continue" class="fs-btn fs-btn--ghost fs-btn--sm">Lanjut fokus</button>
+    <button type="button" id="ft-break" class="fs-btn fs-btn--ghost fs-btn--sm">Istirahat 5 menit</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const root = document.getElementById('focus-timer');
+  const display = document.getElementById('ft-display');
+  const message = document.getElementById('ft-message');
+  const controls = document.getElementById('ft-controls');
+  const after = document.getElementById('ft-after');
+  const startBtn = document.getElementById('ft-start');
+  const pauseBtn = document.getElementById('ft-pause');
+  const resumeBtn = document.getElementById('ft-resume');
+  const stopBtn = document.getElementById('ft-stop');
+  const select = document.getElementById('ft-step');
+  const minutesInput = document.getElementById('ft-minutes');
+  const presetBtns = document.querySelectorAll('#ft-durations button');
+  const originalTitle = document.title;
+  const MIN = parseInt(minutesInput.min, 10);
+  const MAX = parseInt(minutesInput.max, 10);
+
+  // Keadaan timer: 'idle' (siap), 'running' (jalan), 'paused' (dijeda)
+  let state = 'idle';
+  let mode = 'focus';   // 'focus' atau 'break'
+  let totalMs = 25 * 60000;  // panjang sesi yang sedang dipakai
+  let remainingMs = 0;  // sisa waktu saat dijeda
+  let endTime = 0;      // waktu (ms) kapan timer berakhir saat berjalan
+  let tickId = null;
+  let ringTotal = totalMs;  // panjang sesi untuk cincin progres (fokus atau istirahat)
+  const modeLabel = document.getElementById('ft-mode');
+
+  function csrfToken() {
+    // Token yang sama dengan yang dipakai microtask.js
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+  }
+
+  // Cari kotak centang di checklist yang cocok dengan langkah terpilih
+  function findCheckbox(url) {
+    return Array.from(document.querySelectorAll('.js-microtask'))
+      .find(function (box) { return box.dataset.url === url; });
+  }
+
+  // Langkah yang sudah dicentang di checklist tidak bisa dipilih lagi
+  function syncOptions() {
+    Array.from(select.options).forEach(function (option) {
+      if (!option.dataset.url) return;
+      const box = findCheckbox(option.dataset.url);
+      option.disabled = box ? box.checked : option.disabled;
+    });
+    if (select.selectedOptions[0] && select.selectedOptions[0].disabled) select.value = '';
+  }
+
+  // Milidetik -> "MM:SS", atau "J:MM:SS" untuk durasi di atas satu jam
+  function format(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const mm = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+    const ss = String(total % 60).padStart(2, '0');
+    return h > 0 ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+  }
+
+  // Membaca durasi dari kotak isian. Mengembalikan null jika tidak valid.
+  function readMinutes() {
+    const value = parseInt(minutesInput.value, 10);
+    if (Number.isNaN(value) || value < MIN || value > MAX) {
+      message.textContent = 'Isi durasi antara ' + MIN + ' dan ' + MAX + ' menit.';
+      return null;
+    }
+    return value;
+  }
+
+  // Tampilan tombol sesuai keadaan
+  function render() {
+    const idle = state === 'idle';
+    startBtn.classList.toggle('d-none', !idle);
+    pauseBtn.classList.toggle('d-none', state !== 'running');
+    resumeBtn.classList.toggle('d-none', state !== 'paused');
+    stopBtn.classList.toggle('d-none', idle);
+    // Durasi hanya bisa diubah saat timer siap
+    minutesInput.disabled = !idle;
+    presetBtns.forEach(function (b) { b.disabled = !idle; });
+  }
+
+  // Sisa waktu dihitung dari jam sistem, bukan dikurangi satu per satu,
+  // supaya tetap akurat walaupun tab sedang di background.
+  // Cincin progres: --p adalah persen waktu yang sudah berjalan (dibaca CSS)
+  function setRing(left) {
+    root.style.setProperty('--p', Math.min(100, Math.max(0, (1 - left / ringTotal) * 100)));
+  }
+
+  function tick() {
+    const left = endTime - Date.now();
+    display.textContent = format(left);
+    setRing(left);
+    document.title = format(left) + ' · ' + originalTitle;
+    if (left <= 0) finish();
+  }
+
+  // Menjalankan hitung mundur selama ms milidetik
+  function begin(ms) {
+    state = 'running';
+    endTime = Date.now() + ms;
+    clearInterval(tickId);
+    tickId = setInterval(tick, 250);
+    root.classList.toggle('is-break', mode === 'break');
+    modeLabel.textContent = mode === 'break' ? 'Istirahat' : 'Sesi fokus';
+    controls.classList.remove('d-none');
+    after.classList.add('d-none');
+    render();
+    tick();
+  }
+
+  // Kembali ke keadaan siap
+  function resetView(text) {
+    state = 'idle';
+    mode = 'focus';
+    clearInterval(tickId);
+    document.title = originalTitle;
+    const minutes = parseInt(minutesInput.value, 10);
+    display.textContent = format((Number.isNaN(minutes) ? 25 : minutes) * 60000);
+    message.textContent = text || '';
+    root.classList.remove('is-break');
+    modeLabel.textContent = 'Sesi fokus';
+    root.style.setProperty('--p', 0);
+    controls.classList.remove('d-none');
+    after.classList.add('d-none');
+    render();
+  }
+
+  // Catat sesi fokus ke server (untuk analytics). Gagal mencatat tidak boleh mengganggu timer.
+  function record(minutes) {
+    if (minutes < 1) return;
+    fetch(root.dataset.recordUrl, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': csrfToken() },
+      body: new URLSearchParams({ minutes: minutes, microtask_id: select.value }),
+    }).catch(function () {});
+  }
+
+  // Dipanggil saat hitung mundur mencapai 0
+  function finish() {
+    clearInterval(tickId);
+    if (mode === 'break') {
+      resetView('Istirahat selesai. Siap fokus lagi?');
+      return;
+    }
+    state = 'idle';
+    document.title = 'Waktu fokus habis! · ' + originalTitle;
+    record(Math.round(totalMs / 60000));
+    display.textContent = '00:00';
+    setRing(0);
+    message.textContent = '';
+    syncOptions();
+    controls.classList.add('d-none');
+    after.classList.remove('d-none');
+    render();
+  }
+
+  // ----- Pilih durasi: tombol cepat dan kotak isian saling mengikuti -----
+  function markPreset() {
+    presetBtns.forEach(function (b) {
+      b.classList.toggle('active', b.dataset.minutes === String(parseInt(minutesInput.value, 10)));
+    });
+  }
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (state !== 'idle') return;
+      minutesInput.value = btn.dataset.minutes;
+      markPreset();
+      message.textContent = '';
+      display.textContent = format(parseInt(btn.dataset.minutes, 10) * 60000);
+    });
+  });
+  minutesInput.addEventListener('input', function () {
+    markPreset();
+    const value = parseInt(minutesInput.value, 10);
+    if (!Number.isNaN(value) && value >= MIN && value <= MAX) {
+      message.textContent = '';
+      display.textContent = format(value * 60000);
+    }
+  });
+
+  // ----- Kontrol utama -----
+  startBtn.addEventListener('click', function () {
+    const minutes = readMinutes();
+    if (minutes === null) return;
+    syncOptions();
+    mode = 'focus';
+    totalMs = minutes * 60000;
+    ringTotal = totalMs;
+    message.textContent = '';
+    begin(totalMs);
+  });
+
+  pauseBtn.addEventListener('click', function () {
+    remainingMs = Math.max(0, endTime - Date.now());  // simpan sisa waktu
+    clearInterval(tickId);
+    state = 'paused';
+    display.textContent = format(remainingMs);
+    document.title = 'Dijeda · ' + originalTitle;
+    message.textContent = 'Dijeda. Tekan Lanjutkan kalau sudah siap.';
+    render();
+  });
+
+  resumeBtn.addEventListener('click', function () {
+    message.textContent = mode === 'break' ? 'Waktunya istirahat sebentar.' : '';
+    begin(remainingMs);  // lanjut dari sisa waktu, bukan dari awal
+  });
+
+  // Berhenti: sesi diakhiri lebih awal. Waktu fokus yang sudah berjalan
+  // (dibulatkan ke bawah, minimal 1 menit) tetap dicatat.
+  stopBtn.addEventListener('click', function () {
+    if (mode === 'break') {
+      resetView('Istirahat dihentikan.');
+      return;
+    }
+    const leftMs = state === 'running' ? Math.max(0, endTime - Date.now()) : remainingMs;
+    const doneMinutes = Math.floor((totalMs - leftMs) / 60000);
+    if (doneMinutes >= 1) {
+      record(doneMinutes);
+      resetView('Sesi dihentikan. ' + doneMinutes + ' menit fokus tercatat.');
+    } else {
+      resetView('Sesi dihentikan. Belum sampai 1 menit, jadi tidak dicatat.');
+    }
+  });
+
+  // ----- Setelah waktu habis -----
+  document.getElementById('ft-continue').addEventListener('click', function () {
+    mode = 'focus';
+    ringTotal = totalMs;
+    message.textContent = '';
+    begin(totalMs);  // durasi sama dengan sesi sebelumnya
+  });
+
+  document.getElementById('ft-break').addEventListener('click', function () {
+    mode = 'break';
+    message.textContent = 'Waktunya istirahat sebentar.';
+    ringTotal = 5 * 60000;
+    begin(5 * 60000);  // istirahat tidak dicatat sebagai sesi fokus
+  });
+
+  // Tandai langkah selesai: mencentang kotak yang sama di checklist.
+  // Event 'change' memicu microtask.js, jadi progress, badge, dan modal reward
+  // berjalan persis seperti mencentang manual.
+  document.getElementById('ft-done').addEventListener('click', function () {
+    const option = select.selectedOptions[0];
+    if (!option || !option.dataset.url) {
+      message.textContent = 'Pilih dulu langkah yang ingin ditandai selesai.';
+      return;
+    }
+    const box = findCheckbox(option.dataset.url);
+    if (!box) {
+      message.textContent = 'Langkahnya tidak ditemukan. Centang langsung di daftar langkah.';
+      return;
+    }
+    if (!box.checked && !box.disabled) {
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+    }
+    resetView('Langkah ditandai selesai. Mau lanjut ke langkah berikutnya?');
+  });
+
+  select.addEventListener('mousedown', syncOptions);
+  render();
+  display.textContent = format(parseInt(minutesInput.value, 10) * 60000);
+})();
+</script>

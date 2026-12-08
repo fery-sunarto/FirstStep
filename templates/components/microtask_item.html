@@ -1,0 +1,9 @@
+{# Satu baris checklist; butuh variabel "step". data-minutes dipakai untuk total waktu #}
+<li class="fs-step {% if step.is_done %}is-done{% endif %}" data-step-id="{{ step.pk }}" data-minutes="{{ step.estimated_minutes }}">
+  <label class="fs-check">
+    <input type="checkbox" class="js-microtask"
+           data-url="{% url 'tasks:toggle' step.pk %}" {% if step.is_done %}checked{% endif %}>
+    <span class="fs-check__box" aria-hidden="true">✓</span>
+    <span class="fs-check__text"><span class="fs-step__title">{{ step.title }}</span> <span class="fs-step__min">· {{ step.estimated_minutes }} menit</span></span>
+  </label>
+</li>

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Analytics{% endblock %}
+{% block body_class %}fs-body{% endblock %}
+{% block main_class %}fs-page{% endblock %}
+{% block main_attrs %}{% endblock %}
+
+{% block head %}
+<style>
+  /* Kartu ringkasan berwarna, senada dengan dashboard */
+  .fs-kpis .fs-kpi { border: 0; }
+  .fs-kpis .fs-kpi:nth-child(1) { background: #ece6fb; }
+  .fs-kpis .fs-kpi:nth-child(2) { background: #fde8d9; }
+  .fs-kpis .fs-kpi:nth-child(3) { background: #e1efe4; }
+  .fs-kpis .fs-kpi:nth-child(4) { background: #dcecf7; }
+  .fs-kpi:nth-child(1) .fs-kpi__value { color: #5b3cc4; }
+  .fs-kpi:nth-child(2) .fs-kpi__value { color: #c2571a; }
+  .fs-kpi:nth-child(3) .fs-kpi__value { color: #3f7a52; }
+  .fs-kpi:nth-child(4) .fs-kpi__value { color: #2a6f9e; }
+  /* Garis aksen di atas kartu grafik */
+  .fs-card { border-top: 4px solid #b9a5ee; }
+  .fs-grid-2 .fs-card:nth-child(2) { border-top-color: #8fb79a; }
+  /* Bar hambatan dan jenis tugas dibuat berwarna */
+  .fs-hbar__track { background: #efeaf8; }
+  .fs-hbar:nth-child(4n+1) .fs-hbar__fill { background: #5b3cc4; }
+  .fs-hbar:nth-child(4n+2) .fs-hbar__fill { background: #e98a4b; }
+  .fs-hbar:nth-child(4n+3) .fs-hbar__fill { background: #5aa371; }
+  .fs-hbar:nth-child(4n+4) .fs-hbar__fill { background: #3c8bc4; }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="fs-head">
+  <a href="{% url 'tasks:dashboard' %}" class="fs-eyebrow" style="text-decoration:none">← Dashboard</a>
+  <h1>Analytics</h1>
+  <p class="fs-head__meta">Ringkasan fokus dan progress kamu. Pelan-pelan juga tetap maju.</p>
+</header>
+
+{# ---------- Kartu angka utama ---------- #}
+<section class="fs-kpis" aria-label="Ringkasan">
+  <div class="fs-kpi"><div class="fs-kpi__label">Total fokus</div><div class="fs-kpi__value">{{ stats.focus_minutes }}<small style="font-size:1rem"> mnt</small></div><div class="fs-kpi__hint">{{ stats.focus_sessions }} sesi fokus</div></div>
+  <div class="fs-kpi"><div class="fs-kpi__label">Rata-rata sesi</div><div class="fs-kpi__value">{{ stats.average_session }}<small style="font-size:1rem"> mnt</small></div><div class="fs-kpi__hint">per sesi fokus</div></div>
+  <div class="fs-kpi"><div class="fs-kpi__label">Tugas selesai</div><div class="fs-kpi__value">{{ stats.completion_rate }}%</div><div class="fs-kpi__hint">{{ stats.done_tasks }} dari {{ stats.total_tasks }} tugas</div></div>
+  <div class="fs-kpi"><div class="fs-kpi__label">Tepat waktu</div><div class="fs-kpi__value">{{ stats.on_time }}<small style="font-size:1rem"> / {{ stats.with_deadline }}</small></div><div class="fs-kpi__hint">tugas ber-deadline</div></div>
+</section>
+
+{# ---------- Grafik fokus ---------- #}
+<section class="fs-card" style="margin-top:20px" aria-labelledby="dailyTitle">
+  <div class="fs-card__head">
+    <h2 id="dailyTitle">Fokus {{ stats.days }} hari terakhir</h2>
+    {% if stats.best_hour_label %}
+    <span class="fs-muted">Jam paling produktif: <strong>{{ stats.best_hour_label }}</strong></span>
+    {% endif %}
+  </div>
+  {% if stats.focus_sessions %}
+    <div class="fs-chart-box"><canvas id="focusChart" height="200" role="img" aria-label="Grafik menit fokus dan langkah selesai per hari"></canvas></div>
+  {% else %}
+    <div class="fs-empty"><strong>Belum ada sesi fokus</strong>Coba satu sesi 5 menit di halaman tugas.</div>
+  {% endif %}
+</section>
+
+<div class="fs-grid-2">
+  <section class="fs-card" aria-labelledby="barTitle">
+    <h2 id="barTitle">Hambatan yang sering muncul</h2>
+    <div style="margin-top:10px">
+      {% for b in stats.barriers %}
+      <div class="fs-hbar">
+        <span><span aria-hidden="true">{{ b.icon }}</span> {{ b.name }}</span>
+        {# percent dihitung backend: yang terbanyak = 100 #}
+        <span class="fs-hbar__track"><span class="fs-hbar__fill" style="display:block;width:{{ b.percent }}%"></span></span>
+        <span class="fs-hbar__n">{{ b.count }}×</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="fs-card" aria-labelledby="typeTitle">
+    <h2 id="typeTitle">Jenis tugas</h2>
+    <div data-bar-group="horizontal" style="margin-top:10px">
+      {% for t in stats.task_types %}
+      <div class="fs-hbar">
+        <span>{{ t.label }}</span>
+        <span class="fs-hbar__track"><span class="fs-hbar__fill" style="display:block" data-bar="{{ t.total }}"></span></span>
+        <span class="fs-hbar__n">{{ t.total }}</span>
+      </div>
+      {% empty %}<p class="fs-muted">Belum ada tugas.</p>{% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="fs-card" style="margin-top:20px" aria-labelledby="ontimeTitle">
+  <h2 id="ontimeTitle">Ketepatan waktu</h2>
+  <p style="margin-top:8px">
+    {% if stats.with_deadline %}
+      Selesai tepat waktu: <strong>{{ stats.on_time }} dari {{ stats.with_deadline }}</strong> tugas ber-deadline.
+    {% else %}
+      <span class="fs-muted">Belum ada tugas ber-deadline yang selesai.</span>
+    {% endif %}
+  </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/analytics.js' %}"></script>
+{% if stats.focus_sessions %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  // Data grafik dibentuk langsung dari template (satu elemen per hari)
+  const labels = [{% for d in stats.daily %}'{{ d.label }}',{% endfor %}];
+  const focusMinutes = [{% for d in stats.daily %}{{ d.focus_minutes }},{% endfor %}];
+  const stepsDone = [{% for d in stats.daily %}{{ d.steps_done }},{% endfor %}];
+
+  if (window.Chart) {
+    Chart.defaults.font.family = '"Lexend", system-ui, sans-serif';
+    new Chart(document.getElementById('focusChart'), {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'Menit fokus', data: focusMinutes, backgroundColor: '#5b3cc4', borderRadius: 8 },
+          { label: 'Langkah selesai', data: stepsDone, backgroundColor: '#e98a4b', borderRadius: 8 },
+        ],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } },
+      },
+    });
+  }
+</script>
+{% endif %}
+{% endblock %}

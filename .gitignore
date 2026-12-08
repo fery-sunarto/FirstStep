@@ -1,0 +1,15 @@
+# Rahasia: berisi SECRET_KEY dan GEMINI_API_KEY
+.env
+# Database lokal masing-masing anggota
+db.sqlite3
+# File sementara Python
+__pycache__/
+*.pyc
+# Virtual environment
+venv/
+.venv/
+# Pengaturan editor
+.vscode/
+.idea/
+staticfiles/
+media/
