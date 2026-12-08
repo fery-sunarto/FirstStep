@@ -1,0 +1,40 @@
+{% load static %}
+{# Kartu login/register dua kolom. Dipakai: include dengan title, lead, submit, alt_text, alt_label, alt_url #}
+<div class="fs-auth">
+  <section class="fs-auth__form">
+    <div class="fs-auth__brand">
+      <span class="fs-auth__logo" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30" focusable="false"><g fill="none" stroke="#4d6445" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 30C14 32 8 26 9 17C18 15 25 20 24 30Z"/><path d="M24 27C24 16 30 9 40 10C41 21 34 28 24 27Z"/></g><path d="M15 40h18" stroke="#b08fe0" stroke-width="4.4" stroke-linecap="round"/><path d="M24 28v8" stroke="#4d6445" stroke-width="3.6" stroke-linecap="round"/></svg></span>
+      <span class="fs-auth__name">FirstStep</span>
+    </div>
+    <h1 class="fs-auth__title">{{ title }}</h1>
+    <p class="fs-auth__lead">{{ lead }}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="fs-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.field.widget.input_type == 'password' %}
+            <div class="fs-pw">
+              {{ field }}
+              <button type="button" class="fs-pw__toggle" aria-controls="{{ field.id_for_label }}" aria-pressed="false">Tampilkan</button>
+            </div>
+          {% else %}
+            {{ field }}
+          {% endif %}
+          {{ field.errors }}
+          {% if field.help_text %}<p class="fs-field__help">{{ field.help_text|safe }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="fs-btn fs-btn--primary fs-auth__submit" type="submit">{{ submit }} <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="fs-auth__alt">{{ alt_text }} <a href="{{ alt_url }}">{{ alt_label }}</a></p>
+  </section>
+  <aside class="fs-auth__side" aria-hidden="false">
+    <span class="fs-auth__pill">Satu hal dulu</span>
+    <img class="fs-auth__panda" src="{% static 'img/auth-panda.png' %}" alt="Panda membaca buku di samping tunas">
+    <h2 class="fs-auth__tag">Mulai kecil,<br>tumbuh pelan.</h2>
+    <p class="fs-auth__sub">Nggak perlu beres semuanya sekarang. Satu langkah kecil sudah cukup.</p>
+  </aside>
+</div>

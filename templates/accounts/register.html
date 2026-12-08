@@ -1,9 +1,11 @@
 {% extends "base.html" %}
+{% load static %}
+{% block title %}Daftar{% endblock %}
+{% block body_class %}fs-body fs-authpage{% endblock %}
+{% block main_class %}fs-page fs-page--auth{% endblock %}
+{% block main_attrs %}style="max-width: 1060px"{% endblock %}
 {% block content %}
-<h2>Daftar</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button class="btn btn-warning">Buat akun</button>
-</form>
+{% url 'accounts:login' as alt_link %}
+{% include "components/auth_card.html" with title="Buat akunmu" lead="Gratis dan singkat. Setelah ini kamu bisa langsung menulis tugas pertama." submit="Buat akun" alt_text="Sudah punya akun?" alt_label="Masuk" alt_url=alt_link %}
+<script src="{% static 'js/auth.js' %}"></script>
 {% endblock %}
