@@ -26,15 +26,22 @@ load_dotenv(BASE_DIR / '.env')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# Kunci rahasia diambil dari .env. Aplikasi sengaja berhenti jika belum diisi.
+# DEBUG bernilai True secara default agar proyek langsung jalan setelah clone
+# (CSS, JS, dan gambar baru dimuat oleh runserver saat DEBUG=True).
+# Saat deploy sungguhan, isi DEBUG=False di .env.
+DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
+
+# Kunci rahasia diambil dari .env.
+# Jika belum diisi, mode DEBUG memakai kunci sementara khusus pengembangan
+# supaya proyek bisa dijalankan tanpa .env. Di luar DEBUG, aplikasi berhenti.
 SECRET_KEY = os.getenv('SECRET_KEY', '')
 if not SECRET_KEY:
-    raise ImproperlyConfigured(
-        'SECRET_KEY belum diisi. Salin .env.example menjadi .env lalu isi SECRET_KEY.'
-    )
-
-# DEBUG hanya aktif jika .env menulis DEBUG=True (default aman: False)
-DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
+    if DEBUG:
+        SECRET_KEY = 'django-insecure-firststep-kunci-sementara-hanya-untuk-pengembangan'
+    else:
+        raise ImproperlyConfigured(
+            'SECRET_KEY belum diisi. Salin .env.example menjadi .env lalu isi SECRET_KEY.'
+        )
 
 # Host yang boleh mengakses web, dibaca dari .env dan dipisah koma
 ALLOWED_HOSTS = [
