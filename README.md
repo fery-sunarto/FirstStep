@@ -79,48 +79,17 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Konfigurasi Environment (`.env`)
+### 4. Konfigurasi API Key (Opsional)
 
-File `.env` **tidak ikut di-commit** (sudah ada di `.gitignore`), jadi setiap anggota tim wajib membuatnya sendiri setelah clone. Tanpa langkah ini aplikasi tidak bisa jalan atau tampilannya berantakan.
-
-Salin file contoh menjadi `.env`:
-
-Windows (PowerShell):
-```powershell
-Copy-Item .env.example .env
-```
-
-macOS/Linux:
-```bash
-cp .env.example .env
-```
-
-Lalu buka `.env` dan isi:
-
-| Variabel | Wajib? | Keterangan |
-|----------|--------|------------|
-| `SECRET_KEY` | **Wajib** | Tanpa ini aplikasi langsung berhenti dengan error `SECRET_KEY belum diisi`. |
-| `DEBUG` | **Wajib `True` saat development** | Jika bukan `True`, file CSS, JavaScript, dan gambar tidak dimuat (404) sehingga tampilan web polos. Biarkan `True` di laptop. |
-| `ALLOWED_HOSTS` | Opsional | Default `localhost,127.0.0.1` sudah cukup untuk development. |
-| `GEMINI_API_KEY` | Opsional | Lihat penjelasan di bawah. |
-| `GEMINI_MODEL` | Opsional | Nama model Gemini, ganti di sini tanpa mengubah kode. |
-
-Cara membuat `SECRET_KEY`:
-
-```bash
-python -c "import secrets; print(secrets.token_urlsafe(50))"
-```
-
-Contoh `.env` minimal:
+Buat file `.env` di direktori utama:
 
 ```env
-SECRET_KEY=hasil_perintah_di_atas
-DEBUG=True
+GEMINI_API_KEY=your_api_key_here
 ```
 
-API key Gemini dapat diperoleh melalui [Google AI Studio](https://aistudio.google.com/). Integrasi Gemini bersifat opsional: jika `GEMINI_API_KEY` dikosongkan, aplikasi tetap berjalan menggunakan rule-based recommendation system.
+API key dapat diperoleh melalui [Google AI Studio](https://aistudio.google.com/).
 
-> **Tampilan web polos atau tanpa gambar?** Hampir pasti `DEBUG` di `.env` belum `True`. Ubah, simpan, lalu restart `runserver` dan refresh browser dengan Ctrl+Shift+R.
+Integrasi Gemini bersifat opsional. Aplikasi tetap dapat berjalan menggunakan rule-based recommendation system.
 
 ### 5. Migrasi Database
 
